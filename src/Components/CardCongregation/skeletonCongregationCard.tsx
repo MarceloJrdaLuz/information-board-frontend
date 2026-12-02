@@ -1,17 +1,16 @@
-import { IconImage } from "@/assets/icons"
+import { Building2 } from "lucide-react"
 
 export default function SkeletonCongregationCard() {
     return (
-        <div className="flex flex-col w-60 h-56 bg-typography-200 rounded-xl animate-pulse border border-typography-200 m-3">
-            <div className="h-1/2 bg-typography-300 rounded-t-xl flex justify-center items-center">
-                <span>{IconImage}</span>
+        <div className="flex flex-col w-full bg-surface-100 rounded-2xl animate-pulse border border-surface-300/80 overflow-hidden shadow-xs">
+            <div className="h-36 bg-surface-200 flex justify-center items-center text-typography-400">
+                <Building2 className="w-7 h-7 opacity-40" />
             </div>
-            <div className="flex flex-col justify-between items-center h-1/2 p-2 ">
-                <span className="flex w-11/12 h-2 p-2 mt-2 bg-typography-300 rounded-2xl "></span>
-                <span className="flex w-11/12 h-2 p-2 mt-2 bg-typography-300 rounded-2xl "></span>
-                <div className="flex w-full justify-between items-center p-2">
-                    <span className="flex w-full h-2 p-2 mr-2 bg-typography-300 rounded-2xl "></span>
-                    <span className="flex w-full h-2 p-2 ml-2 bg-typography-300 rounded-2xl "></span>
+            <div className="flex flex-col gap-3 p-4">
+                <div className="h-4 w-3/4 bg-surface-200 rounded-lg" />
+                <div className="flex flex-col gap-2">
+                    <div className="h-3 w-2/3 bg-surface-200 rounded-lg" />
+                    <div className="h-3 w-1/2 bg-surface-200 rounded-lg" />
                 </div>
             </div>
         </div>
