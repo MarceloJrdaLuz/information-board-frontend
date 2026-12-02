@@ -5,10 +5,12 @@ import ScrollToTopButton from "@/Components/ScrollToTopButton";
 import { getLessonDetails } from "@/utils/midweekLessons";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
+import isoWeek from "dayjs/plugin/isoWeek";
 import { Calendar, CalendarClock, CalendarOff, ChevronLeft, ChevronRight, Clock, Landmark, MapPin, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 dayjs.locale("pt-br");
+dayjs.extend(isoWeek);
 
 // ---- Tipos de Tarefas Mecânicas (área pública) ----
 export interface IPublicMechanicalAssignment {
@@ -95,7 +97,7 @@ const formatNumberedTitle = (num: number, title: string) => {
 export default function MidweekPublicCarousel({ schedules, mechanicalSchedules }: { schedules: MidweekScheduleResponse; mechanicalSchedules?: IPublicMechanicalSchedule[] }) {
     // Filtra para exibir apenas semanas atuais e futuras (excluindo semanas passadas)
     const months = useMemo(() => {
-        const startOfCurrentWeek = dayjs().startOf("week");
+        const startOfCurrentWeek = dayjs().startOf("isoWeek");
         return Object.entries(schedules || {})
             .map(([monthKey, weeks]) => {
                 const filteredWeeks = (weeks || []).filter((week) => {
@@ -103,8 +105,8 @@ export default function MidweekPublicCarousel({ schedules, mechanicalSchedules }
                     const weekDateObj = dayjs(week.weekDate);
                     return (
                         week.isCurrentWeek ||
-                        meetingDateObj.isSame(dayjs(), "week") ||
-                        weekDateObj.isSame(dayjs(), "week") ||
+                        meetingDateObj.isSame(dayjs(), "isoWeek") ||
+                        weekDateObj.isSame(dayjs(), "isoWeek") ||
                         meetingDateObj.isAfter(startOfCurrentWeek) ||
                         weekDateObj.isAfter(startOfCurrentWeek)
                     );
