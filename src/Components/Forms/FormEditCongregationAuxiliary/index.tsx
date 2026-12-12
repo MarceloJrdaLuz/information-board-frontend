@@ -78,7 +78,7 @@ export default function FormEditCongregationAuxiliary() {
             hourMeetingPublic: data.hourMeetingPublic
         }
         toast.promise(updateAuxiliaryCongregation(selectedAuxiliaryCongregation?.id ?? "", payload), {
-            pending: "Criando nova congregação..."
+            pending: "Atualizando congregação..."
         }).then(() => {
             reset()
             setDayMeetingPublic("")
@@ -132,12 +132,6 @@ export default function FormEditCongregationAuxiliary() {
                         invalid={errors?.name?.message ? 'invalido' : ''} />
                     {errors?.name?.type && <InputError type={errors.name.type} field='name' />}
 
-                    <CheckboxBoolean
-                        checked={generatedCongregationNumberFake}
-                        label="Gerar número fake"
-                        handleCheckboxChange={handleCheckboxChange}
-                    />
-                    
                     <div className="my-2">
                         <CheckboxBoolean
                             checked={generatedCongregationNumberFake}
@@ -182,7 +176,6 @@ export default function FormEditCongregationAuxiliary() {
                         invalid={errors?.longitude?.message ? 'invalido' : ''} />
                     {errors?.longitude?.type && <InputError type={errors.longitude.type} field='longitude' />}
 
-                    <Dropdown selectedItem={dayMeetingPublic} handleClick={(option) => handleClickPublicDropdown(option)} options={Object.values(EndweekDays)} title='Dia da reunião do fim de semana' border full textVisible />
                     <div className="my-2">
                         <Dropdown selectedItem={dayMeetingPublic} handleClick={(option) => handleClickPublicDropdown(option)} options={Object.values(EndweekDays)} title='Dia da reunião do fim de semana' border full textVisible />
                     </div>
