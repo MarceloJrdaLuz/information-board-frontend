@@ -35,6 +35,7 @@ type CongregationContextTypes = {
     modalNewCongregation: boolean
     addDomain: (userCode: string, congregationNumber: string) => Promise<any>
     congregation: ICongregation | undefined
+    refreshCongregation: () => Promise<any>
 }
 
 type CongregationContextProviderProps = {
@@ -179,7 +180,8 @@ function CongregationProvider(props: CongregationContextProviderProps) {
         <CongregationContext.Provider value={{
             createCongregation, setUploadedFile, uploadedFile, setCongregationCreated,
             congregationCreated, showCongregationCreated, setShowCongregationCreated,
-            modalNewCongregation, setModalNewCongregation, addDomain, updateCongregation, congregation
+            modalNewCongregation, setModalNewCongregation, addDomain, updateCongregation, congregation,
+            refreshCongregation: () => mutate()
         }}>
             {props.children}
         </CongregationContext.Provider>

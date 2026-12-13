@@ -12,7 +12,7 @@ import { useCongregationContext } from "@/context/CongregationContext"
 import { useAuthorizedFetch } from "@/hooks/useFetch"
 import { IExternalTalk } from "@/types/externalTalks"
 import { IExternalTalkFormData } from "@/types/weekendSchedule"
-import { DayMeetingPublic, getWeekendDays } from "@/utils/dateUtil"
+import { getWeekendDaysForCongregation } from "@/utils/dateUtil"
 import { withProtectedLayout } from "@/utils/withProtectedLayout"
 import dayjs from "dayjs"
 import "dayjs/locale/pt-br"
@@ -103,9 +103,9 @@ function ExternalTalksPage() {
   }, [router.isReady, date])
 
   useEffect(() => {
-    if (!congregation?.dayMeetingPublic) return
-    setWeekendMeetingDay(getWeekendDays(monthOffset, congregation?.dayMeetingPublic as DayMeetingPublic))
-  }, [monthOffset, congregation?.dayMeetingPublic])
+    if (!congregation?.dayMeetingPublic && !congregation?.meetingScheduleHistory?.length) return
+    setWeekendMeetingDay(getWeekendDaysForCongregation(monthOffset, congregation))
+  }, [monthOffset, congregation])
 
   const handleAddExternalTalk = async (talk: Partial<IExternalTalk>) => {
     const payload: CreateExternalTalksPayload = {

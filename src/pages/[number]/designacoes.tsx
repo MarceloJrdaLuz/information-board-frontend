@@ -17,7 +17,9 @@ import { threeMonths } from '@/functions/threeMonths'
 import { useFetch } from '@/hooks/useFetch'
 import PublicDocumentsProviderLayout from '@/layouts/providers/publicDocuments/_layout'
 import { Categories, ICongregation, IDocument } from '@/types/types'
+import { resolveMeetingConfigForDate } from '@/utils/resolveMeetingConfig'
 import { IPublicSchedule } from '@/types/weekendSchedule'
+import dayjs from 'dayjs'
 import { buildPublicPageServerProps, PublicPageServerProps } from '@/utils/ogMetadata'
 import { motion } from 'framer-motion'
 import { useAtomValue } from 'jotai'
@@ -264,27 +266,31 @@ function Designacoes({ serverNumber, serverCongregation, ogMeta }: PublicPageSer
                     </div>
 
                     <div className="font-semibold text-typography-800">
-                        {activeTab === 'midweek' ? (
-                            congregationData?.dayMeetingLifeAndMinistary ? (
+                        {(() => {
+                            const activeMeetingConfig = resolveMeetingConfigForDate(congregationData, dayjs())
+                            if (activeTab === 'midweek') {
+                                return activeMeetingConfig.dayMeetingLifeAndMinistary ? (
+                                    <span>
+                                        {activeMeetingConfig.dayMeetingLifeAndMinistary}
+                                        {activeMeetingConfig.hourMeetingLifeAndMinistary
+                                            ? ` às ${activeMeetingConfig.hourMeetingLifeAndMinistary.slice(0, 5)}`
+                                            : ''}
+                                    </span>
+                                ) : (
+                                    <span className="text-typography-400 font-normal">Não informado</span>
+                                )
+                            }
+                            return activeMeetingConfig.dayMeetingPublic ? (
                                 <span>
-                                    {congregationData.dayMeetingLifeAndMinistary}
-                                    {congregationData.hourMeetingLifeAndMinistary
-                                        ? ` às ${congregationData.hourMeetingLifeAndMinistary.slice(0, 5)}`
+                                    {activeMeetingConfig.dayMeetingPublic}
+                                    {activeMeetingConfig.hourMeetingPublic
+                                        ? ` às ${activeMeetingConfig.hourMeetingPublic.slice(0, 5)}`
                                         : ''}
                                 </span>
                             ) : (
                                 <span className="text-typography-400 font-normal">Não informado</span>
                             )
-                        ) : congregationData?.dayMeetingPublic ? (
-                            <span>
-                                {congregationData.dayMeetingPublic}
-                                {congregationData.hourMeetingPublic
-                                    ? ` às ${congregationData.hourMeetingPublic.slice(0, 5)}`
-                                    : ''}
-                            </span>
-                        ) : (
-                            <span className="text-typography-400 font-normal">Não informado</span>
-                        )}
+                        })()}
                     </div>
                 </div>
 

@@ -1,5 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/Components/ui/dialog";
 import UniversalPdfViewer from "@/Components/UniversalPdfViewer";
+import { ICongregation } from "@/types/types";
+import { resolveMeetingConfigForDate } from "@/utils/resolveMeetingConfig";
 import { useAuthContext } from "@/context/AuthContext";
 import { useCongregationContext } from "@/context/CongregationContext";
 import { api } from "@/services/api";
@@ -265,7 +267,8 @@ interface ItemWithSchedule {
 export const MidweekS89PdfDocument: React.FC<{
     schedules?: IMidweekSchedule[];
     dayMeetingLifeAndMinistary?: string | null;
-}> = ({ schedules = [], dayMeetingLifeAndMinistary }) => {
+    congregation?: Partial<ICongregation> | null;
+}> = ({ schedules = [], dayMeetingLifeAndMinistary, congregation }) => {
     const typeOrder: Record<string, number> = {
         [MidweekPartType.TALK]: 1,
         [MidweekPartType.GEMS]: 2,
@@ -296,11 +299,14 @@ export const MidweekS89PdfDocument: React.FC<{
             return;
         }
 
-        // Data real da reunião conforme o dia da semana configurado na congregação
+        // Data real da reunião conforme o dia da semana configurado na congregação para aquela semana
+        const resolvedDayMeeting =
+            resolveMeetingConfigForDate(congregation, schedule.weekDate).dayMeetingLifeAndMinistary ??
+            dayMeetingLifeAndMinistary;
         const meetingDateFormatted = formatMidweekActualDate(
             schedule.weekDate,
             schedule.meetingDate,
-            dayMeetingLifeAndMinistary
+            resolvedDayMeeting
         );
 
         const sortMinistryParts = (a: any, b: any) => {
@@ -700,6 +706,7 @@ export const MidweekS89PdfModal: React.FC<{
         <MidweekS89PdfDocument
             schedules={filteredSchedules}
             dayMeetingLifeAndMinistary={effectiveDayMeeting}
+            congregation={congregation || user?.congregation}
         />
     );
 
