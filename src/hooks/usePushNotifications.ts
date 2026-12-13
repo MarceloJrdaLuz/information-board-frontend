@@ -15,6 +15,10 @@ import { useAtom, useAtomValue } from "jotai"
 import { useCallback, useEffect } from "react"
 import { toast } from "react-toastify"
 
+let lastNotificationsFetchAt = 0
+let inFlightNotificationsFetch: Promise<void> | null = null
+const NOTIFICATIONS_FETCH_COOLDOWN_MS = 15_000
+
 export function usePushNotifications() {
     const currentTheme = useAtomValue(themeAtom)
     const [isSubscribed, setIsSubscribed] = useAtom(isPushSubscribedAtom)
@@ -50,16 +54,31 @@ export function usePushNotifications() {
     }, [setIsSubscribed, setPermission, setIsStatusChecked])
 
     // Busca notificações recentes e contagem de não lidas
-    const fetchNotifications = useCallback(async () => {
-        try {
-            const response = await api.get(`${API_ROUTES.NOTIFICATIONS}`)
-            if (response.data) {
-                setNotifications(response.data.notifications || [])
-                setUnreadCount(response.data.unreadCount || 0)
-            }
-        } catch (error) {
-            console.error("Erro ao buscar notificações:", error)
+    const fetchNotifications = useCallback(async (force = false) => {
+        const now = Date.now()
+        if (!force && now - lastNotificationsFetchAt < NOTIFICATIONS_FETCH_COOLDOWN_MS) {
+            return
         }
+        if (inFlightNotificationsFetch) {
+            return inFlightNotificationsFetch
+        }
+
+        inFlightNotificationsFetch = (async () => {
+            try {
+                const response = await api.get(`${API_ROUTES.NOTIFICATIONS}`)
+                if (response.data) {
+                    setNotifications(response.data.notifications || [])
+                    setUnreadCount(response.data.unreadCount || 0)
+                    lastNotificationsFetchAt = Date.now()
+                }
+            } catch (error) {
+                console.error("Erro ao buscar notificações:", error)
+            } finally {
+                inFlightNotificationsFetch = null
+            }
+        })()
+
+        return inFlightNotificationsFetch
     }, [setNotifications, setUnreadCount])
 
     // Inscreve o dispositivo para receber notificações push
