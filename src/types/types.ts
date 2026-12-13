@@ -71,6 +71,15 @@ export interface IHospitalityGroup {
     members: IPublisher[]
 }
 
+export interface ICongregationMeetingScheduleHistory {
+    id: string
+    effectiveFrom: string
+    dayMeetingLifeAndMinistary?: string | null
+    hourMeetingLifeAndMinistary?: string | null
+    dayMeetingPublic?: string | null
+    hourMeetingPublic?: string | null
+}
+
 export interface ICongregation {
     id: string
     name: string
@@ -86,6 +95,7 @@ export interface ICongregation {
     hourMeetingLifeAndMinistary?: string,
     dayMeetingPublic?: string,
     hourMeetingPublic?: string
+    meetingScheduleHistory?: ICongregationMeetingScheduleHistory[]
     type?: CongregationTypeEnum
     creatorCongregation?: ICongregation
     speakers?: ISpeaker[]

@@ -26,11 +26,12 @@ import {
     workbookWeeksAtom
 } from "@/atoms/weekendScheduleAtoms"
 import { useAuthContext } from "@/context/AuthContext"
+import { useCongregationContext } from "@/context/CongregationContext"
 import { useAuthorizedFetch } from "@/hooks/useFetch"
 import { IExternalTalk } from "@/types/externalTalks"
 import { ICongregation } from "@/types/types"
 import { IRecordWeekendSchedule, IWeekendSchedule, IWeekendScheduleFormData, IWeekendScheduleWithExternalTalks } from "@/types/weekendSchedule"
-import { DayMeetingPublic, getWeekendDays, getWeekendRange } from "@/utils/dateUtil"
+import { getWeekendDaysForCongregation, getWeekendRange } from "@/utils/dateUtil"
 import { withProtectedLayout } from "@/utils/withProtectedLayout"
 import { BlobProvider, Document, PDFViewer } from "@react-pdf/renderer"
 import dayjs from "dayjs"
@@ -97,8 +98,9 @@ function WeekendSchedulePage() {
     const router = useRouter()
     const { date } = router.query
     const { user } = useAuthContext()
-    const congregation = user?.congregation
-    const congregation_id = user?.congregation?.id
+    const { congregation: contextCongregation } = useCongregationContext()
+    const congregation = contextCongregation ?? user?.congregation
+    const congregation_id = congregation?.id
     const [crumbs, setCrumbs] = useAtom(crumbsAtom)
     const [, setPageActive] = useAtom(pageActiveAtom)
     const [monthOffset, setMonthOffset] = useState<number>(0)
@@ -157,9 +159,9 @@ function WeekendSchedulePage() {
     }, [router.isReady, date])
 
     useEffect(() => {
-        if (!congregation?.dayMeetingPublic) return
-        setWeekendMeetingDay(getWeekendDays(monthOffset, congregation?.dayMeetingPublic as DayMeetingPublic))
-    }, [monthOffset, congregation?.dayMeetingPublic])
+        if (!congregation?.dayMeetingPublic && !congregation?.meetingScheduleHistory?.length) return
+        setWeekendMeetingDay(getWeekendDaysForCongregation(monthOffset, congregation))
+    }, [monthOffset, congregation])
 
     const firstWeekend = weekendMeetingDay[0]
     const lastWeekend = weekendMeetingDay[weekendMeetingDay.length - 1]

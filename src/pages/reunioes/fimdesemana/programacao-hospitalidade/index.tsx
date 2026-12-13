@@ -15,7 +15,7 @@ import { useCongregationContext } from "@/context/CongregationContext"
 import { useAuthorizedFetch } from "@/hooks/useFetch"
 import { IHospitalityWeekend, IRecordHospitalityAssignment, IRecordHospitalityWeekend } from "@/types/hospitality"
 import { IHospitalityGroup } from "@/types/types"
-import { DayMeetingPublic, getWeekendDays } from "@/utils/dateUtil"
+import { getWeekendDaysForCongregation } from "@/utils/dateUtil"
 import { withProtectedLayout } from "@/utils/withProtectedLayout"
 import dayjs from "dayjs"
 import "dayjs/locale/pt-br"
@@ -108,9 +108,8 @@ function HospitalityWeekendPage() {
     }, [groups, setGroups])
 
     useEffect(() => {
-        const publicMeetingDay = (congregation?.dayMeetingPublic as DayMeetingPublic) || "Domingo"
-        setWeekendMeetingDay(getWeekendDays(monthOffset, publicMeetingDay))
-    }, [monthOffset, congregation?.dayMeetingPublic])
+        setWeekendMeetingDay(getWeekendDaysForCongregation(monthOffset, congregation, "Domingo"))
+    }, [monthOffset, congregation])
 
     useEffect(() => {
         setPageActive("/reunioes/fimdesemana/programacao-hospitalidade")

@@ -1,3 +1,5 @@
+import { ICongregation } from "@/types/types"
+import { resolveMeetingConfigForDate } from "@/utils/resolveMeetingConfig"
 import dayjs, { Dayjs } from "dayjs"
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore"
 import isoWeek from "dayjs/plugin/isoWeek"
@@ -32,6 +34,39 @@ export function getWeekendDays(
   while (current.isSameOrBefore(end)) {
     dates.push(current.startOf("day").toDate())
     current = current.add(7, "day")
+  }
+
+  return dates
+}
+
+export function getWeekendDaysForCongregation(
+  monthOffset: number = 0,
+  congregation: Partial<ICongregation> | null | undefined,
+  fallbackDay: DayMeetingPublic = "Sábado"
+): Date[] {
+  const start = dayjs().startOf("month").add(monthOffset, "month")
+  const end = start.endOf("month")
+
+  const isoDayMap: Record<DayMeetingPublic, number> = {
+    "Sexta-feira": 5,
+    "Sábado": 6,
+    "Domingo": 7,
+  }
+
+  const dates: Date[] = []
+  let currentMonday = start.startOf("isoWeek")
+
+  while (currentMonday.isSameOrBefore(end)) {
+    const resolved = resolveMeetingConfigForDate(congregation, currentMonday.endOf("isoWeek"))
+    const day = (resolved.dayMeetingPublic as DayMeetingPublic) || fallbackDay
+    const targetIsoDay = isoDayMap[day] ?? 6
+    const meetingDate = currentMonday.isoWeekday(targetIsoDay)
+
+    if (!meetingDate.isBefore(start, "day") && !meetingDate.isAfter(end, "day")) {
+      dates.push(meetingDate.startOf("day").toDate())
+    }
+
+    currentMonday = currentMonday.add(1, "week")
   }
 
   return dates
