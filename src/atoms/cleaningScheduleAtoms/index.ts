@@ -179,6 +179,27 @@ export const updateCleaningScheduleGroupAtom = atom(
   }
 )
 
+export const toggleGeneralCleaningAtom = atom(
+  null,
+  async (_get, _set, schedule_id: string, isGeneralCleaning: boolean) => {
+    try {
+      const res = await api.patch(`${API_ROUTES.CLEANING_SCHEDULES}/${schedule_id}`, { isGeneralCleaning })
+      _set(handleSubmitSuccessAtom, {
+        messageSuccess: isGeneralCleaning
+          ? "Limpeza Geral marcada nesta semana!"
+          : "Marcação de Limpeza Geral removida.",
+      })
+      return res.data
+    } catch (err: any) {
+      console.error(err)
+      _set(handleSubmitErrorAtom, {
+        messageError: "Erro ao atualizar Limpeza Geral."
+      })
+      throw err
+    }
+  }
+)
+
 export const createCleaningGroupUnavailabilityAtom = atom(
   null,
   async (_get, _set, congregation_id: string, payload: { group_id: string; startDate: string; endDate: string; reason?: string }) => {

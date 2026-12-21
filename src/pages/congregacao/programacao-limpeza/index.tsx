@@ -241,7 +241,7 @@ function CleaningSchedulePage() {
                                     </label>
 
                                     <BlobProvider
-                                        key={pdfShowGroupName ? "pdf-group-name" : "pdf-publishers"}
+                                        key={`${pdfShowGroupName ? "group" : "pub"}-${schedule.schedules.filter((s) => s.isGeneralCleaning).length}`}
                                         document={
                                             <Document>
                                                 <CleaningSchedulePdf

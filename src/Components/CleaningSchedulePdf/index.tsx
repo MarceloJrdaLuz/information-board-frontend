@@ -143,9 +143,13 @@ export default function CleaningSchedulePdf({
                         .filter(Boolean)
                         .join(" – ");
 
-                    const groupColumnText = showGroupName
+                    const baseGroupColumnText = showGroupName
                         ? (item.group?.name?.trim() || publishersDisplay)
                         : publishersDisplay;
+
+                    const groupColumnText = item.isGeneralCleaning
+                        ? `${baseGroupColumnText} (Limpeza Geral)`
+                        : baseGroupColumnText;
 
                     const formattedDate = item.date
                         ? dayjs(item.date).format("dddd – DD [de] MMMM").replace(/^\w/, s => s.toUpperCase())

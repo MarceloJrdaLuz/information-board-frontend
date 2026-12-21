@@ -130,11 +130,18 @@ export default function CleaningScheduleCarousel({ schedule }: Props) {
                                             </div>
                                         </div>
 
-                                        {isCurrentWeek && (
-                                            <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 uppercase tracking-wider shrink-0">
-                                                Esta semana
-                                            </span>
-                                        )}
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                            {item.isGeneralCleaning && (
+                                                <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 uppercase tracking-wider">
+                                                    Limpeza Geral
+                                                </span>
+                                            )}
+                                            {isCurrentWeek && (
+                                                <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 uppercase tracking-wider">
+                                                    Esta semana
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* Grupo Responsável */}

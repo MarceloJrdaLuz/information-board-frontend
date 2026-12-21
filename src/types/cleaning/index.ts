@@ -59,6 +59,7 @@ export interface ICleaningSchedule {
     weekdayNumber: number,
     weekdayName: string
     isPast?: boolean
+    isGeneralCleaning?: boolean
     group: {
         id: string
         order: number,

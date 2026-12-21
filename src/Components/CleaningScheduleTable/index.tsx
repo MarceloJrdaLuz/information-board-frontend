@@ -1,4 +1,4 @@
-import { updateCleaningScheduleGroupAtom } from "@/atoms/cleaningScheduleAtoms";
+import { toggleGeneralCleaningAtom, updateCleaningScheduleGroupAtom } from "@/atoms/cleaningScheduleAtoms";
 import { Button } from "@/Components/ui/button";
 import {
     Dialog,
@@ -38,6 +38,8 @@ interface Props {
 export default function CleaningScheduleTable({ schedule, onDelete, onScheduleUpdated }: Props) {
     const { congregation } = useCongregationContext();
     const updateGroupAtom = useSetAtom(updateCleaningScheduleGroupAtom);
+    const toggleGeneralCleaning = useSetAtom(toggleGeneralCleaningAtom);
+    const [togglingId, setTogglingId] = useState<string | null>(null);
 
     const groupsUrl = congregation
         ? `${API_ROUTES.CLEANING_GROUPS}/congregation/${congregation.id}`
@@ -75,6 +77,21 @@ export default function CleaningScheduleTable({ schedule, onDelete, onScheduleUp
         }
     };
 
+    const handleToggleGeneralCleaning = async (item: ICleaningSchedule) => {
+        if (!item.id) return;
+        setTogglingId(item.id);
+        try {
+            await toggleGeneralCleaning(item.id, !item.isGeneralCleaning);
+            if (onScheduleUpdated) {
+                await onScheduleUpdated();
+            }
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setTogglingId(null);
+        }
+    };
+
     return (
         <div className="w-full space-y-4">
             <div className="flex items-center justify-between">
@@ -97,7 +114,22 @@ export default function CleaningScheduleTable({ schedule, onDelete, onScheduleUp
                     const weekDayFormatted = itemDate.format("dddd");
                     const isPast = item.isPast ?? itemDate.isBefore(dayjs(), "day");
 
-                    return (
+                    const handleToggleGeneralCleaning = async (item: ICleaningSchedule) => {
+        if (!item.id) return;
+        setTogglingId(item.id);
+        try {
+            await toggleGeneralCleaning(item.id, !item.isGeneralCleaning);
+            if (onScheduleUpdated) {
+                await onScheduleUpdated();
+            }
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setTogglingId(null);
+        }
+    };
+
+    return (
                         <div
                             key={item.date}
                             className={`flex flex-col justify-between p-5 rounded-2xl bg-surface-100 border transition-all duration-200 ${
@@ -132,6 +164,11 @@ export default function CleaningScheduleTable({ schedule, onDelete, onScheduleUp
                                                 {isPast && (
                                                     <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border border-zinc-500/20 uppercase tracking-wide">
                                                         Histórico
+                                                    </span>
+                                                )}
+                                                {item.isGeneralCleaning && (
+                                                    <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 uppercase tracking-wide">
+                                                        Limpeza Geral
                                                     </span>
                                                 )}
                                             </div>
@@ -205,6 +242,23 @@ export default function CleaningScheduleTable({ schedule, onDelete, onScheduleUp
                                     </div>
                                 </div>
                             </div>
+
+                            {/* Ação: Marcar/Desmarcar Limpeza Geral */}
+                            <div className="pt-3 mt-3 border-t border-surface-300/70 flex items-center justify-between">
+                                <label className="inline-flex items-center gap-2 text-xs font-semibold text-typography-700 cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={Boolean(item.isGeneralCleaning)}
+                                        disabled={togglingId === item.id}
+                                        onChange={() => handleToggleGeneralCleaning(item)}
+                                        className="w-3.5 h-3.5 rounded accent-amber-500 cursor-pointer"
+                                    />
+                                    <span>Inclui Limpeza Geral</span>
+                                </label>
+                                {togglingId === item.id && (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-primary-200" />
+                                )}
+                            </div>
                         </div>
                     );
                 })}
@@ -243,7 +297,22 @@ export default function CleaningScheduleTable({ schedule, onDelete, onScheduleUp
                                     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
                                     .map((g) => {
                                         const count = g.publishers?.length || 0;
-                                        return (
+                                        const handleToggleGeneralCleaning = async (item: ICleaningSchedule) => {
+        if (!item.id) return;
+        setTogglingId(item.id);
+        try {
+            await toggleGeneralCleaning(item.id, !item.isGeneralCleaning);
+            if (onScheduleUpdated) {
+                await onScheduleUpdated();
+            }
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setTogglingId(null);
+        }
+    };
+
+    return (
                                             <SelectItem key={g.id} value={g.id} className="text-xs font-medium">
                                                 {getCleaningGroupDisplayName(g)} ({count} {count === 1 ? "membro" : "membros"})
                                             </SelectItem>
