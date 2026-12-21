@@ -56,6 +56,7 @@ function CleaningSchedulePage() {
     const [schedule, setSchedule] = useState<ICleaningScheduleResponse>();
     const [generating, setGenerating] = useState(false);
     const [includeHistory, setIncludeHistory] = useState(false);
+    const [pdfShowGroupName, setPdfShowGroupName] = useState(false);
 
     // Modais
     const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
@@ -225,33 +226,50 @@ function CleaningSchedulePage() {
                             </Button>
 
                             {schedule && schedule?.schedules && schedule.schedules.length > 0 && (
-                                <BlobProvider
-                                    document={
-                                        <Document>
-                                            <CleaningSchedulePdf
-                                                schedule={schedule}
-                                                congregationName={congregation?.name}
-                                            />
-                                        </Document>
-                                    }
-                                >
-                                    {({ blob, url, loading, error }) => (
-                                        <a
-                                            href={url || "#"}
-                                            download={url ? `Programacao_da_Limpeza_${congregation?.name || ""}.pdf` : undefined}
-                                            className={loading || !!error || !blob ? "pointer-events-none opacity-50" : ""}
-                                        >
-                                            <Button
-                                                variant="outline"
-                                                className="gap-2 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 rounded-xl text-xs font-medium"
-                                                disabled={loading || !!error || !blob}
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <label
+                                        className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-surface-300 bg-surface-200/40 hover:bg-surface-200/70 text-xs font-medium text-typography-700 cursor-pointer select-none transition-colors"
+                                        title="Quando marcado, o PDF exibe apenas o nome do grupo em vez dos nomes dos participantes"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={pdfShowGroupName}
+                                            onChange={(e) => setPdfShowGroupName(e.target.checked)}
+                                            className="w-3.5 h-3.5 rounded accent-primary-200 cursor-pointer"
+                                        />
+                                        <span>Nome do grupo no PDF</span>
+                                    </label>
+
+                                    <BlobProvider
+                                        key={pdfShowGroupName ? "pdf-group-name" : "pdf-publishers"}
+                                        document={
+                                            <Document>
+                                                <CleaningSchedulePdf
+                                                    schedule={schedule}
+                                                    congregationName={congregation?.name}
+                                                    showGroupName={pdfShowGroupName}
+                                                />
+                                            </Document>
+                                        }
+                                    >
+                                        {({ blob, url, loading, error }) => (
+                                            <a
+                                                href={url || "#"}
+                                                download={url ? `Programacao_da_Limpeza_${congregation?.name || ""}.pdf` : undefined}
+                                                className={loading || !!error || !blob ? "pointer-events-none opacity-50" : ""}
                                             >
-                                                <FileDown className="w-4 h-4" />
-                                                <span>{loading ? "Gerando..." : "Exportar PDF"}</span>
-                                            </Button>
-                                        </a>
-                                    )}
-                                </BlobProvider>
+                                                <Button
+                                                    variant="outline"
+                                                    className="gap-2 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 rounded-xl text-xs font-medium"
+                                                    disabled={loading || !!error || !blob}
+                                                >
+                                                    <FileDown className="w-4 h-4" />
+                                                    <span>{loading ? "Gerando..." : "Exportar PDF"}</span>
+                                                </Button>
+                                            </a>
+                                        )}
+                                    </BlobProvider>
+                                </div>
                             )}
                         </div>
                     </div>
