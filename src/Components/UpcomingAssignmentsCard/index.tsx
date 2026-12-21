@@ -352,9 +352,14 @@ export function UpcomingAssignmentsCard({ assignments }: UpcomingAssignmentsCard
                         )}
 
                         {assignment.role === "Limpeza do Salão" && (
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <Sparkles size={16} className="text-typography-400" />
                                 <strong className="text-sm font-bold text-typography-900">Limpeza do Salão</strong>
+                                {assignment.isGeneralCleaning && (
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 uppercase tracking-wide">
+                                        Limpeza Geral
+                                    </span>
+                                )}
                             </div>
                         )}
 

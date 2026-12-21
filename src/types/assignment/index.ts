@@ -18,6 +18,7 @@ export interface IBaseAssignment {
 
 export interface ICleaningAssignment extends IBaseAssignment {
   role: "Limpeza do Salão"
+  isGeneralCleaning?: boolean
 }
 
 /* =========================
