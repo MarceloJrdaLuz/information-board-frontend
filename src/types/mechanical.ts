@@ -9,7 +9,10 @@ export enum MechanicalRole {
     MEDIA = "MEDIA",
     SOUND_AND_MEDIA = "SOUND_AND_MEDIA",
     ROVING_MIC = "ROVING_MIC",
-    STAGE_MIC = "STAGE_MIC"
+    STAGE_MIC = "STAGE_MIC",
+    OPEN_HALL = "OPEN_HALL",
+    CLOSE_HALL = "CLOSE_HALL",
+    OPEN_AND_CLOSE_HALL = "OPEN_AND_CLOSE_HALL"
 }
 
 export const MechanicalRoleLabels: Record<MechanicalRole, string> = {
@@ -18,24 +21,32 @@ export const MechanicalRoleLabels: Record<MechanicalRole, string> = {
     [MechanicalRole.MEDIA]: "Mídias",
     [MechanicalRole.SOUND_AND_MEDIA]: "Som e Mídias",
     [MechanicalRole.ROVING_MIC]: "Microfone Volante",
-    [MechanicalRole.STAGE_MIC]: "Pedestal"
+    [MechanicalRole.STAGE_MIC]: "Pedestal",
+    [MechanicalRole.OPEN_HALL]: "Abrir o Salão",
+    [MechanicalRole.CLOSE_HALL]: "Fechar o Salão",
+    [MechanicalRole.OPEN_AND_CLOSE_HALL]: "Abrir e Fechar o Salão"
 };
 
 export interface IMechanicalConfig {
     id?: string;
     congregation_id?: string;
     combineSoundAndMedia: boolean;
+    combineOpenAndCloseHall?: boolean;
     sameTeamWholeWeek: boolean;
     midweekAttendantsCount: number;
     midweekSoundCount: number;
     midweekMediaCount: number;
     midweekRovingMicsCount: number;
     midweekStageMicsCount: number;
+    midweekOpenHallCount?: number;
+    midweekCloseHallCount?: number;
     weekendAttendantsCount: number;
     weekendSoundCount: number;
     weekendMediaCount: number;
     weekendRovingMicsCount: number;
     weekendStageMicsCount: number;
+    weekendOpenHallCount?: number;
+    weekendCloseHallCount?: number;
 }
 
 export interface IMechanicalAssignment {

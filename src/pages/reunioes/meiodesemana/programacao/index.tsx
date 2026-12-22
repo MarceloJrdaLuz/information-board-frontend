@@ -537,7 +537,9 @@ function MidweekScheduleAssistantPage() {
 
                         {/* Seção 2: Faça Seu Melhor no Ministério */}
                         <MidweekSectionMinistry
+                            schedule={currentSchedule}
                             parts={currentMinistryParts}
+                            onUpdateSchedule={handleUpdateSchedule}
                             onUpdatePart={handleUpdatePart}
                             onDuplicateRoom={handleDuplicateRoom}
                             onDeletePart={handleDeletePart}

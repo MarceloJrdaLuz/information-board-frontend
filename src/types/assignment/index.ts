@@ -106,7 +106,7 @@ export interface IHospitalityAssignment extends IBaseAssignment {
  * ========================= */
 
 export interface IMidweekGeneralAssignment extends IBaseAssignment {
-  role: "Oração Inicial" | "Oração Final" | "Conselheiro" | "Dirigente do Estudo Bíblico" | "Leitor do Estudo Bíblico"
+  role: "Oração Inicial" | "Oração Final" | "Dirigente" | "Conselheiro" | "Dirigente do Estudo Bíblico" | "Leitor do Estudo Bíblico"
   title?: string
   room?: string
 }

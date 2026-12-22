@@ -21,6 +21,7 @@ export const MechanicalConfigModal: React.FC<MechanicalConfigModalProps> = ({
 }) => {
     const [sameTeamWholeWeek, setSameTeamWholeWeek] = useState(false);
     const [combineSoundAndMedia, setCombineSoundAndMedia] = useState(false);
+    const [combineOpenAndCloseHall, setCombineOpenAndCloseHall] = useState(false);
 
     // Meio de semana / Geral
     const [midweekAttendants, setMidweekAttendants] = useState(2);
@@ -28,6 +29,8 @@ export const MechanicalConfigModal: React.FC<MechanicalConfigModalProps> = ({
     const [midweekMedia, setMidweekMedia] = useState(1);
     const [midweekRovingMics, setMidweekRovingMics] = useState(2);
     const [midweekStageMics, setMidweekStageMics] = useState(1);
+    const [midweekOpenHall, setMidweekOpenHall] = useState(0);
+    const [midweekCloseHall, setMidweekCloseHall] = useState(0);
 
     // Fim de semana
     const [weekendAttendants, setWeekendAttendants] = useState(2);
@@ -35,23 +38,30 @@ export const MechanicalConfigModal: React.FC<MechanicalConfigModalProps> = ({
     const [weekendMedia, setWeekendMedia] = useState(1);
     const [weekendRovingMics, setWeekendRovingMics] = useState(2);
     const [weekendStageMics, setWeekendStageMics] = useState(1);
+    const [weekendOpenHall, setWeekendOpenHall] = useState(0);
+    const [weekendCloseHall, setWeekendCloseHall] = useState(0);
 
     useEffect(() => {
         if (config) {
             setSameTeamWholeWeek(config.sameTeamWholeWeek ?? false);
             setCombineSoundAndMedia(config.combineSoundAndMedia ?? false);
+            setCombineOpenAndCloseHall(config.combineOpenAndCloseHall ?? false);
 
             setMidweekAttendants(config.midweekAttendantsCount ?? 2);
             setMidweekSound(config.midweekSoundCount ?? 1);
             setMidweekMedia(config.midweekMediaCount ?? 1);
             setMidweekRovingMics(config.midweekRovingMicsCount ?? 2);
             setMidweekStageMics(config.midweekStageMicsCount ?? 1);
+            setMidweekOpenHall(config.midweekOpenHallCount ?? 0);
+            setMidweekCloseHall(config.midweekCloseHallCount ?? 0);
 
             setWeekendAttendants(config.weekendAttendantsCount ?? 2);
             setWeekendSound(config.weekendSoundCount ?? 1);
             setWeekendMedia(config.weekendMediaCount ?? 1);
             setWeekendRovingMics(config.weekendRovingMicsCount ?? 2);
             setWeekendStageMics(config.weekendStageMicsCount ?? 1);
+            setWeekendOpenHall(config.weekendOpenHallCount ?? 0);
+            setWeekendCloseHall(config.weekendCloseHallCount ?? 0);
         }
     }, [config, open]);
 
@@ -61,20 +71,30 @@ export const MechanicalConfigModal: React.FC<MechanicalConfigModalProps> = ({
         const finalWeekendMedia = sameTeamWholeWeek ? midweekMedia : weekendMedia;
         const finalWeekendRovingMics = sameTeamWholeWeek ? midweekRovingMics : weekendRovingMics;
         const finalWeekendStageMics = sameTeamWholeWeek ? midweekStageMics : weekendStageMics;
+        const finalMidweekCloseHall = combineOpenAndCloseHall ? midweekOpenHall : midweekCloseHall;
+        const finalWeekendOpenHall = sameTeamWholeWeek ? midweekOpenHall : weekendOpenHall;
+        const finalWeekendCloseHall = sameTeamWholeWeek
+            ? finalMidweekCloseHall
+            : (combineOpenAndCloseHall ? weekendOpenHall : weekendCloseHall);
 
         await onSave({
             sameTeamWholeWeek,
             combineSoundAndMedia,
+            combineOpenAndCloseHall,
             midweekAttendantsCount: Number(midweekAttendants),
             midweekSoundCount: Number(midweekSound),
             midweekMediaCount: Number(midweekMedia),
             midweekRovingMicsCount: Number(midweekRovingMics),
             midweekStageMicsCount: Number(midweekStageMics),
+            midweekOpenHallCount: Number(midweekOpenHall),
+            midweekCloseHallCount: Number(finalMidweekCloseHall),
             weekendAttendantsCount: Number(finalWeekendAttendants),
             weekendSoundCount: Number(finalWeekendSound),
             weekendMediaCount: Number(finalWeekendMedia),
             weekendRovingMicsCount: Number(finalWeekendRovingMics),
-            weekendStageMicsCount: Number(finalWeekendStageMics)
+            weekendStageMicsCount: Number(finalWeekendStageMics),
+            weekendOpenHallCount: Number(finalWeekendOpenHall),
+            weekendCloseHallCount: Number(finalWeekendCloseHall)
         });
         onClose();
     };
@@ -153,6 +173,42 @@ export const MechanicalConfigModal: React.FC<MechanicalConfigModalProps> = ({
                             <span
                                 className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-100 shadow ring-0 transition duration-200 ease-in-out ${
                                     combineSoundAndMedia ? "translate-x-5" : "translate-x-0"
+                                }`}
+                            />
+                        </button>
+                    </div>
+
+                    {/* Toggle Abrir e Fechar o Salão Combinados */}
+                    <div className="flex items-center justify-between p-3.5 bg-surface-200/50 rounded-xl border border-surface-300">
+                        <div className="flex flex-col pr-4">
+                            <span className="text-sm font-semibold text-typography-800">
+                                Unificar Abrir e Fechar o Salão?
+                            </span>
+                            <span className="text-xs text-typography-500 mt-0.5">
+                                Quando ativado, uma única pessoa será designada para abrir e fechar o salão na mesma reunião.
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const nextVal = !combineOpenAndCloseHall;
+                                setCombineOpenAndCloseHall(nextVal);
+                                if (nextVal) {
+                                    const maxMid = Math.max(midweekOpenHall, midweekCloseHall);
+                                    const maxWknd = Math.max(weekendOpenHall, weekendCloseHall);
+                                    setMidweekOpenHall(maxMid);
+                                    setMidweekCloseHall(maxMid);
+                                    setWeekendOpenHall(maxWknd);
+                                    setWeekendCloseHall(maxWknd);
+                                }
+                            }}
+                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                                combineOpenAndCloseHall ? "bg-primary-200" : "bg-surface-300"
+                            }`}
+                        >
+                            <span
+                                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-100 shadow ring-0 transition duration-200 ease-in-out ${
+                                    combineOpenAndCloseHall ? "translate-x-5" : "translate-x-0"
                                 }`}
                             />
                         </button>
@@ -284,6 +340,66 @@ export const MechanicalConfigModal: React.FC<MechanicalConfigModalProps> = ({
                                         className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
                                     />
                                 </div>
+
+                                {combineOpenAndCloseHall ? (
+                                    <div>
+                                        <label className="text-xs text-typography-600 block mb-1 font-medium">
+                                            Abrir e Fechar o Salão
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            max="3"
+                                            value={midweekOpenHall}
+                                            onChange={(e) => {
+                                                const val = Math.max(0, parseInt(e.target.value) || 0);
+                                                setMidweekOpenHall(val);
+                                                setMidweekCloseHall(val);
+                                                setWeekendOpenHall(val);
+                                                setWeekendCloseHall(val);
+                                            }}
+                                            className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
+                                        />
+                                    </div>
+                                ) : (
+                                    <>
+                                        <div>
+                                            <label className="text-xs text-typography-600 block mb-1 font-medium">
+                                                Abrir o Salão
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                max="3"
+                                                value={midweekOpenHall}
+                                                onChange={(e) => {
+                                                    const val = Math.max(0, parseInt(e.target.value) || 0);
+                                                    setMidweekOpenHall(val);
+                                                    setWeekendOpenHall(val);
+                                                }}
+                                                className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="text-xs text-typography-600 block mb-1 font-medium">
+                                                Fechar o Salão
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                max="3"
+                                                value={midweekCloseHall}
+                                                onChange={(e) => {
+                                                    const val = Math.max(0, parseInt(e.target.value) || 0);
+                                                    setMidweekCloseHall(val);
+                                                    setWeekendCloseHall(val);
+                                                }}
+                                                className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
+                                            />
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         </div>
                     ) : (
@@ -388,6 +504,56 @@ export const MechanicalConfigModal: React.FC<MechanicalConfigModalProps> = ({
                                             className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
                                         />
                                     </div>
+
+                                    {combineOpenAndCloseHall ? (
+                                        <div>
+                                            <label className="text-xs text-typography-600 block mb-1 font-medium">
+                                                Abrir e Fechar o Salão
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                max="3"
+                                                value={midweekOpenHall}
+                                                onChange={(e) => {
+                                                    const val = Math.max(0, parseInt(e.target.value) || 0);
+                                                    setMidweekOpenHall(val);
+                                                    setMidweekCloseHall(val);
+                                                }}
+                                                className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
+                                            />
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <div>
+                                                <label className="text-xs text-typography-600 block mb-1 font-medium">
+                                                    Abrir o Salão
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    max="3"
+                                                    value={midweekOpenHall}
+                                                    onChange={(e) => setMidweekOpenHall(Math.max(0, parseInt(e.target.value) || 0))}
+                                                    className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className="text-xs text-typography-600 block mb-1 font-medium">
+                                                    Fechar o Salão
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    max="3"
+                                                    value={midweekCloseHall}
+                                                    onChange={(e) => setMidweekCloseHall(Math.max(0, parseInt(e.target.value) || 0))}
+                                                    className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
+                                                />
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
                             </div>
 
@@ -491,6 +657,56 @@ export const MechanicalConfigModal: React.FC<MechanicalConfigModalProps> = ({
                                             className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
                                         />
                                     </div>
+
+                                    {combineOpenAndCloseHall ? (
+                                        <div>
+                                            <label className="text-xs text-typography-600 block mb-1 font-medium">
+                                                Abrir e Fechar o Salão
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                max="3"
+                                                value={weekendOpenHall}
+                                                onChange={(e) => {
+                                                    const val = Math.max(0, parseInt(e.target.value) || 0);
+                                                    setWeekendOpenHall(val);
+                                                    setWeekendCloseHall(val);
+                                                }}
+                                                className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
+                                            />
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <div>
+                                                <label className="text-xs text-typography-600 block mb-1 font-medium">
+                                                    Abrir o Salão
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    max="3"
+                                                    value={weekendOpenHall}
+                                                    onChange={(e) => setWeekendOpenHall(Math.max(0, parseInt(e.target.value) || 0))}
+                                                    className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className="text-xs text-typography-600 block mb-1 font-medium">
+                                                    Fechar o Salão
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    max="3"
+                                                    value={weekendCloseHall}
+                                                    onChange={(e) => setWeekendCloseHall(Math.max(0, parseInt(e.target.value) || 0))}
+                                                    className="w-full px-3 py-1.5 text-sm border rounded-lg bg-surface-100 border-surface-300 focus:outline-none focus:ring-1 focus:ring-primary-200"
+                                                />
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
                             </div>
                         </>
