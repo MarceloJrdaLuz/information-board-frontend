@@ -120,4 +120,5 @@ export interface IMechanicalQualificationItem {
     canSoundAndMedia: boolean;
     canRovingMic: boolean;
     canStageMic: boolean;
+    canOpenCloseHall: boolean;
 }

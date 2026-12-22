@@ -145,6 +145,7 @@ export const MechanicalQualificationsModal: React.FC<MechanicalQualificationsMod
                                     <th className="py-2.5 px-2 text-center">Som & Mídias</th>
                                     <th className="py-2.5 px-2 text-center">Volante</th>
                                     <th className="py-2.5 px-2 text-center">Pedestal</th>
+                                    <th className="py-2.5 px-2 text-center">Abrir/Fechar Salão</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-surface-300">
@@ -220,6 +221,16 @@ export const MechanicalQualificationsModal: React.FC<MechanicalQualificationsMod
                                                 type="checkbox"
                                                 checked={pub.canStageMic}
                                                 onChange={() => handleToggle(pub.id, MechanicalRole.STAGE_MIC, "canStageMic")}
+                                                className="rounded text-primary-200 focus:ring-primary-200 h-4 w-4 cursor-pointer"
+                                            />
+                                        </td>
+
+                                        {/* Abrir/Fechar Salão */}
+                                        <td className="py-2 px-2 text-center">
+                                            <input
+                                                type="checkbox"
+                                                checked={pub.canOpenCloseHall}
+                                                onChange={() => handleToggle(pub.id, MechanicalRole.OPEN_AND_CLOSE_HALL, "canOpenCloseHall")}
                                                 className="rounded text-primary-200 focus:ring-primary-200 h-4 w-4 cursor-pointer"
                                             />
                                         </td>
