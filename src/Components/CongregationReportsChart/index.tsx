@@ -1,4 +1,10 @@
+import WhatsAppIcon from "@/Components/Icons/WhatsAppIcon"
 import { useAuthContext } from "@/context/AuthContext"
+import {
+    formatMissingReportsText,
+    groupMissingPublishers,
+    openWhatsAppMissingReports,
+} from "@/utils/missingReportsHelper"
 import { capitalizeFirstLetter, isAuxPioneerMonth } from "@/functions/isAuxPioneerMonthNow"
 import { meses } from "@/functions/meses"
 import { useAuthorizedFetch } from "@/hooks/useFetch"
@@ -101,12 +107,28 @@ export function CongregationReportsChart() {
         })
     }, [showMissingReports, publishers, reports, missingTargetMonth, missingTargetYear, previousMonthDate])
 
+    const missingGroups = useMemo(
+        () => groupMissingPublishers(missingPublishers),
+        [missingPublishers]
+    )
+
     const handleCopyMissing = () => {
         if (missingPublishers.length === 0) return
-        const text = missingPublishers.map((p) => p.fullName).join("\n")
+        const text = formatMissingReportsText(
+            missingPublishers,
+            `${missingTargetMonth}/${missingTargetYear}`,
+            false
+        )
         navigator.clipboard.writeText(text)
         setCopied(true)
         setTimeout(() => setCopied(false), 3000)
+    }
+
+    const handleShareWhatsAppMissing = () => {
+        openWhatsAppMissingReports(
+            missingPublishers,
+            `${missingTargetMonth}/${missingTargetYear}`
+        )
     }
 
     const targetMIndex = monthToNumber[missingTargetMonth] ?? previousMonthDate.month()
@@ -347,45 +369,63 @@ export function CongregationReportsChart() {
                                             Em falta ({missingTargetMonth}/{missingTargetYear})
                                         </div>
                                         {missingPublishers.length > 0 && (
-                                            <button
-                                                onClick={handleCopyMissing}
-                                                className="flex items-center gap-1 text-[11px] text-primary-200 hover:underline"
-                                                title="Copiar nomes"
-                                            >
-                                                {copied ? (
-                                                    <>
-                                                        <CheckCircle2 size={12} className="text-emerald-500" />
-                                                        <span className="text-emerald-500 font-semibold">Copiado</span>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Copy size={12} />
-                                                        <span>Copiar</span>
-                                                    </>
-                                                )}
-                                            </button>
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    onClick={handleShareWhatsAppMissing}
+                                                    className="flex items-center gap-1 text-[11px] text-emerald-600 hover:underline font-medium cursor-pointer"
+                                                    title="Compartilhar no WhatsApp"
+                                                >
+                                                    <WhatsAppIcon w="13" h="13" />
+                                                    <span>WhatsApp</span>
+                                                </button>
+                                                <button
+                                                    onClick={handleCopyMissing}
+                                                    className="flex items-center gap-1 text-[11px] text-primary-200 hover:underline cursor-pointer"
+                                                    title="Copiar nomes"
+                                                >
+                                                    {copied ? (
+                                                        <>
+                                                            <CheckCircle2 size={12} className="text-emerald-500" />
+                                                            <span className="text-emerald-500 font-semibold">Copiado</span>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Copy size={12} />
+                                                            <span>Copiar</span>
+                                                        </>
+                                                    )}
+                                                </button>
+                                            </div>
                                         )}
                                     </div>
 
-                                    <ul className="max-h-60 overflow-y-auto space-y-1 pr-1 text-xs">
+                                    <div className="max-h-64 overflow-y-auto space-y-2.5 pr-1 text-xs">
                                         {missingPublishers.length > 0 ? (
-                                            missingPublishers.map((pub) => (
-                                                <li
-                                                    key={pub.id}
-                                                    className="py-1 px-2 rounded-md hover:bg-surface-200/50 flex items-center justify-between"
-                                                >
-                                                    <span>{pub.fullName}</span>
-                                                    <span className="text-[10px] text-typography-400">
-                                                        {pub.group?.name || "Sem grupo"}
-                                                    </span>
-                                                </li>
+                                            missingGroups.groups.map((group) => (
+                                                <div key={group.key} className="space-y-1">
+                                                    {group.label && (
+                                                        <div className="text-[11px] font-bold text-primary-200 px-2 pt-1 pb-0.5 border-b border-surface-200">
+                                                            {group.label} ({group.publishers.length})
+                                                        </div>
+                                                    )}
+                                                    <ul className="space-y-0.5">
+                                                        {group.publishers.map((pub) => (
+                                                            <li
+                                                                key={pub.id}
+                                                                className="py-1 px-2 rounded-md hover:bg-surface-200/50 flex items-center justify-between"
+                                                            >
+                                                                <span>{pub.fullName}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
                                             ))
                                         ) : (
-                                            <li className="text-center py-3 text-emerald-500 font-medium">
+                                            <div className="text-center py-3 text-emerald-500 font-medium">
                                                 🎉 Parabéns! Todos os publicadores ativos entregaram o relatório.
-                                            </li>
+                                            </div>
                                         )}
-                                    </ul>
+                                    </div>
 
                                     {user?.congregation?.id && (
                                         <div className="mt-3 pt-2 border-t border-surface-200">
