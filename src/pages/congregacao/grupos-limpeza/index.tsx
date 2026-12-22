@@ -26,21 +26,25 @@ import { withProtectedLayout } from "@/utils/withProtectedLayout";
 import { useAtom, useSetAtom } from "jotai";
 import {
     ArrowUpDown,
+    ExternalLink,
     Layers,
+    Link2,
     Loader2,
     Pencil,
     Plus,
     Search,
     Trash2,
+    Unlink,
     User,
     Users,
 } from "lucide-react";
+import Link from "next/link";
 import Router from "next/router";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
 function CleaningGroupsPage() {
-    const { congregation } = useCongregationContext();
+    const { congregation, refreshCongregation } = useCongregationContext();
     const [crumbs, setCrumbs] = useAtom(crumbsAtom);
     const [, setPageActive] = useAtom(pageActiveAtom);
     const deleteCleaningGroup = useSetAtom(deleteCleaningGroupAtom);
@@ -49,6 +53,9 @@ function CleaningGroupsPage() {
     const [deleteGroupId, setDeleteGroupId] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
     const [isReorderOpen, setIsReorderOpen] = useState(false);
+    const [isSyncConfirmOpen, setIsSyncConfirmOpen] = useState(false);
+    const [isTogglingSync, setIsTogglingSync] = useState(false);
+    const isUsingFieldGroups = Boolean(congregation?.cleaningUsesFieldGroups);
 
     const url = congregation
         ? `${API_ROUTES.CLEANING_GROUPS}/congregation/${congregation.id}`
@@ -128,6 +135,27 @@ function CleaningGroupsPage() {
         });
     }, [sortedGroups]);
 
+    async function handleToggleUseFieldGroups(enabled: boolean) {
+        if (!congregation) return;
+        setIsTogglingSync(true);
+        try {
+            await api.post(`${API_ROUTES.CLEANING_GROUPS}/congregation/${congregation.id}/sync-field-groups`, {
+                enabled,
+            });
+            await Promise.all([mutate(), refreshCongregation()]);
+            toast.success(
+                enabled
+                    ? "Grupos de limpeza sincronizados com os Grupos de Campo!"
+                    : "Grupos de limpeza desvinculados. Agora você pode gerenciá-los manualmente."
+            );
+            setIsSyncConfirmOpen(false);
+        } catch (err) {
+            toast.error("Erro ao atualizar vinculação com Grupos de Campo.");
+        } finally {
+            setIsTogglingSync(false);
+        }
+    }
+
     async function handleReorderSave(orderedIds: string[]) {
         if (!congregation) return;
         try {
@@ -166,26 +194,72 @@ function CleaningGroupsPage() {
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-2.5">
-                            {sortedGroups.length > 1 && (
-                                <Button
-                                    variant="outline"
-                                    onClick={() => setIsReorderOpen(true)}
-                                    className="rounded-xl gap-2 font-semibold text-xs h-10 border-surface-300"
-                                >
-                                    <ArrowUpDown className="w-4 h-4 text-primary-200" />
-                                    <span>Reordenar</span>
-                                </Button>
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                            {!isUsingFieldGroups && (
+                                <>
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => setIsSyncConfirmOpen(true)}
+                                        className="rounded-xl gap-2 font-semibold text-xs h-10 border-primary-200/40 text-primary-200 hover:bg-primary-200/10"
+                                    >
+                                        <Link2 className="w-4 h-4" />
+                                        <span>Usar Grupos de Campo</span>
+                                    </Button>
+                                    {sortedGroups.length > 1 && (
+                                        <Button
+                                            variant="outline"
+                                            onClick={() => setIsReorderOpen(true)}
+                                            className="rounded-xl gap-2 font-semibold text-xs h-10 border-surface-300"
+                                        >
+                                            <ArrowUpDown className="w-4 h-4 text-primary-200" />
+                                            <span>Reordenar</span>
+                                        </Button>
+                                    )}
+                                    <Button
+                                        onClick={() => Router.push("/congregacao/grupos-limpeza/add")}
+                                        className="bg-primary-200 hover:bg-primary-300 text-white rounded-xl gap-2 font-semibold shadow-sm"
+                                    >
+                                        <Plus className="w-4 h-4" />
+                                        <span>Novo Grupo</span>
+                                    </Button>
+                                </>
                             )}
-                            <Button
-                                onClick={() => Router.push("/congregacao/grupos-limpeza/add")}
-                                className="bg-primary-200 hover:bg-primary-300 text-white rounded-xl gap-2 font-semibold shadow-sm"
-                            >
-                                <Plus className="w-4 h-4" />
-                                <span>Novo Grupo</span>
-                            </Button>
                         </div>
                     </div>
+
+                    {isUsingFieldGroups && (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-primary-200/10 border border-primary-200/25 text-xs">
+                            <div className="flex items-start sm:items-center gap-2.5 text-typography-800">
+                                <Link2 className="w-4 h-4 text-primary-200 shrink-0 mt-0.5 sm:mt-0" />
+                                <span>
+                                    <strong>Usando Grupos de Campo:</strong> os nomes, ordem e participantes são atualizados automaticamente a partir dos Grupos de Campo.
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                                <Link
+                                    href="/congregacao/grupos-campo"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-100 border border-surface-300 font-semibold text-typography-700 hover:text-primary-200 transition-colors"
+                                >
+                                    <span>Ir para Grupos de Campo</span>
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                </Link>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={isTogglingSync}
+                                    onClick={() => handleToggleUseFieldGroups(false)}
+                                    className="rounded-lg gap-1 text-xs border-surface-300 text-typography-700 hover:text-rose-600"
+                                >
+                                    {isTogglingSync ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    ) : (
+                                        <Unlink className="w-3.5 h-3.5" />
+                                    )}
+                                    <span>Desvincular</span>
+                                </Button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Metric Badges Strip */}
                     <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-surface-300">
@@ -321,7 +395,7 @@ function CleaningGroupsPage() {
                                                 <span>Publicadores:</span>
                                             </div>
 
-                                            <div className="flex flex-wrap gap-1.5 max-h-[140px] overflow-y-auto pr-1">
+                                            <div className="flex flex-wrap gap-1.5">
                                                 {group.publishers && group.publishers.length > 0 ? (
                                                     group.publishers.map((pub) => (
                                                         <span
@@ -341,31 +415,33 @@ function CleaningGroupsPage() {
                                     </div>
 
                                     {/* Ações */}
-                                    <div className="flex items-center justify-end gap-2 pt-4 mt-4 border-t border-surface-300">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() =>
-                                                Router.push(
-                                                    `/congregacao/grupos-limpeza/edit/${group.id}`
-                                                )
-                                            }
-                                            className="gap-1.5 text-xs font-medium rounded-xl h-8 px-3"
-                                        >
-                                            <Pencil className="w-3.5 h-3.5" />
-                                            <span>Editar</span>
-                                        </Button>
+                                    {!isUsingFieldGroups && (
+                                        <div className="flex items-center justify-end gap-2 pt-4 mt-4 border-t border-surface-300">
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() =>
+                                                    Router.push(
+                                                        `/congregacao/grupos-limpeza/edit/${group.id}`
+                                                    )
+                                                }
+                                                className="gap-1.5 text-xs font-medium rounded-xl h-8 px-3"
+                                            >
+                                                <Pencil className="w-3.5 h-3.5" />
+                                                <span>Editar</span>
+                                            </Button>
 
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => setDeleteGroupId(group.id)}
-                                            className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200 dark:border-rose-900/50 rounded-xl h-8 px-2.5"
-                                            title="Excluir grupo de limpeza"
-                                        >
-                                            <Trash2 className="w-3.5 h-3.5" />
-                                        </Button>
-                                    </div>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => setDeleteGroupId(group.id)}
+                                                className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200 dark:border-rose-900/50 rounded-xl h-8 px-2.5"
+                                                title="Excluir grupo de limpeza"
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                            </Button>
+                                        </div>
+                                    )}
                                 </div>
                             );
                         })}
@@ -423,6 +499,46 @@ function CleaningGroupsPage() {
                 items={reorderItems}
                 onSave={handleReorderSave}
             />
+
+            {/* Modal: Usar Grupos de Campo */}
+            <Dialog
+                open={isSyncConfirmOpen}
+                onOpenChange={(open) => !open && setIsSyncConfirmOpen(false)}
+            >
+                <DialogContent className="sm:max-w-[460px]">
+                    <DialogHeader className="gap-3">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-primary-200/10 text-primary-200 flex items-center justify-center shrink-0">
+                                <Link2 className="w-5 h-5" />
+                            </div>
+                            <DialogTitle className="text-base sm:text-lg font-bold text-typography-900 text-left">
+                                Usar Grupos de Campo na Limpeza?
+                            </DialogTitle>
+                        </div>
+                        <DialogDescription className="text-xs sm:text-sm text-typography-600 leading-relaxed text-left">
+                            Os grupos de limpeza serão sincronizados com os <strong>Grupos de Campo</strong> (nomes, ordem e participantes). Sempre que você alterar um Grupo de Campo, a limpeza será atualizada automaticamente.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <DialogFooter className="gap-2 sm:gap-0 mt-3">
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsSyncConfirmOpen(false)}
+                            disabled={isTogglingSync}
+                        >
+                            Cancelar
+                        </Button>
+                        <Button
+                            onClick={() => handleToggleUseFieldGroups(true)}
+                            disabled={isTogglingSync}
+                            className="bg-primary-200 hover:bg-primary-300 text-white gap-2"
+                        >
+                            {isTogglingSync && <Loader2 className="w-4 h-4 animate-spin" />}
+                            <span>Confirmar e Sincronizar</span>
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </ContentDashboard>
     );
 }

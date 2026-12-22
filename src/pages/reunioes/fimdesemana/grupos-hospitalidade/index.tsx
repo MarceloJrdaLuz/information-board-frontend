@@ -14,16 +14,27 @@ import { useAuthorizedFetch } from "@/hooks/useFetch"
 import { IHospitalityGroup } from "@/types/types"
 import { withProtectedLayout } from "@/utils/withProtectedLayout"
 import { useAtom, useSetAtom } from "jotai"
-import { ArrowUpDown, Home, Plus, Search, UserCheck, Users, Utensils } from "lucide-react"
+import { ArrowUpDown, ExternalLink, Home, Link2, Loader2, Plus, Search, Unlink, UserCheck, Users, Utensils } from "lucide-react"
+import Link from "next/link"
 import Router from "next/router"
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "react-toastify"
 import { api } from "@/services/api"
 import ModalReorderGroups, { IReorderGroupItem } from "@/Components/ModalReorderGroups"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/Components/ui/dialog"
+import { Button as UiButton } from "@/Components/ui/button"
 
 function HospitalityGroupsPage() {
-    const { congregation } = useCongregationContext()
+    const { congregation, refreshCongregation } = useCongregationContext()
     const congregation_id = congregation?.id
+    const isUsingFieldGroups = Boolean(congregation?.hospitalityUsesFieldGroups)
     const deleteHospitalityGroup = useSetAtom(deleteHospitalityGroupAtom)
     const setHospitalityGroupUpdate = useSetAtom(selectedHospitalityGroupAtom)
 
@@ -32,6 +43,8 @@ function HospitalityGroupsPage() {
     const [hospitalityGroups, setHospitalityGroups] = useState<IHospitalityGroup[]>()
     const [searchQuery, setSearchQuery] = useState("")
     const [isReorderOpen, setIsReorderOpen] = useState(false)
+    const [isSyncConfirmOpen, setIsSyncConfirmOpen] = useState(false)
+    const [isTogglingSync, setIsTogglingSync] = useState(false)
 
     const { data: getHospitalityGroups, mutate, isLoading } = useAuthorizedFetch<IHospitalityGroup[]>(
         `/congregation/${congregation_id ?? ""}/hospitalityGroups`,
@@ -111,6 +124,27 @@ function HospitalityGroupsPage() {
         });
     }, [hospitalityGroups]);
 
+    async function handleToggleUseFieldGroups(enabled: boolean) {
+        if (!congregation_id) return
+        setIsTogglingSync(true)
+        try {
+            await api.post(`/congregation/${congregation_id}/hospitalityGroups/sync-field-groups`, {
+                enabled,
+            })
+            await Promise.all([mutate(), refreshCongregation()])
+            toast.success(
+                enabled
+                    ? "Grupos de hospitalidade sincronizados com os Grupos de Campo!"
+                    : "Grupos de hospitalidade desvinculados. Agora você pode gerenciá-los manualmente."
+            )
+            setIsSyncConfirmOpen(false)
+        } catch (err) {
+            toast.error("Erro ao atualizar vinculação com Grupos de Campo.")
+        } finally {
+            setIsTogglingSync(false)
+        }
+    }
+
     async function handleReorderSave(orderedIds: string[]) {
         if (!congregation_id) return;
         try {
@@ -157,26 +191,71 @@ function HospitalityGroupsPage() {
                         </div>
 
                         <div className="flex items-center gap-2.5 flex-wrap self-start sm:self-center">
-                            {hospitalityGroups && hospitalityGroups.length > 1 && (
-                                <Button
-                                    outline
-                                    onClick={() => setIsReorderOpen(true)}
-                                    className="text-typography-700 p-2.5 md:p-3 border-surface-300 rounded-xl hover:bg-surface-200 flex items-center justify-center gap-2 shadow-sm transition-all whitespace-nowrap"
-                                >
-                                    <ArrowUpDown className="w-4 h-4 text-primary-200" />
-                                    <span className="font-semibold text-sm">Reordenar</span>
-                                </Button>
+                            {!isUsingFieldGroups && (
+                                <>
+                                    <Button
+                                        outline
+                                        onClick={() => setIsSyncConfirmOpen(true)}
+                                        className="text-primary-200 p-2.5 md:p-3 border-primary-200/30 hover:border-primary-200 rounded-xl hover:bg-primary-100/10 flex items-center justify-center gap-2 shadow-sm transition-all whitespace-nowrap"
+                                    >
+                                        <Link2 className="w-4 h-4" />
+                                        <span className="font-semibold text-sm">Usar Grupos de Campo</span>
+                                    </Button>
+                                    {hospitalityGroups && hospitalityGroups.length > 1 && (
+                                        <Button
+                                            outline
+                                            onClick={() => setIsReorderOpen(true)}
+                                            className="text-typography-700 p-2.5 md:p-3 border-surface-300 rounded-xl hover:bg-surface-200 flex items-center justify-center gap-2 shadow-sm transition-all whitespace-nowrap"
+                                        >
+                                            <ArrowUpDown className="w-4 h-4 text-primary-200" />
+                                            <span className="font-semibold text-sm">Reordenar</span>
+                                        </Button>
+                                    )}
+                                    <Button
+                                        outline
+                                        onClick={() => Router.push('/reunioes/fimdesemana/grupos-hospitalidade/add')}
+                                        className="text-primary-200 p-2.5 md:p-3 border-primary-200/30 hover:border-primary-200 rounded-xl hover:bg-primary-100/10 flex items-center justify-center gap-2 shadow-sm transition-all whitespace-nowrap"
+                                    >
+                                        <Plus className="w-4 h-4" />
+                                        <span className="font-semibold text-sm">Criar grupo</span>
+                                    </Button>
+                                </>
                             )}
-                            <Button
-                                outline
-                                onClick={() => Router.push('/reunioes/fimdesemana/grupos-hospitalidade/add')}
-                                className="text-primary-200 p-2.5 md:p-3 border-primary-200/30 hover:border-primary-200 rounded-xl hover:bg-primary-100/10 flex items-center justify-center gap-2 shadow-sm transition-all whitespace-nowrap"
-                            >
-                                <Plus className="w-4 h-4" />
-                                <span className="font-semibold text-sm">Criar grupo</span>
-                            </Button>
                         </div>
                     </div>
+
+                    {isUsingFieldGroups && (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-primary-200/10 border border-primary-200/25 text-xs">
+                            <div className="flex items-start sm:items-center gap-2.5 text-typography-800">
+                                <Link2 className="w-4 h-4 text-primary-200 shrink-0 mt-0.5 sm:mt-0" />
+                                <span>
+                                    <strong>Usando Grupos de Campo:</strong> os nomes, ordem e membros são atualizados automaticamente a partir dos Grupos de Campo (você ainda pode editar o anfitrião de cada grupo).
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                                <Link
+                                    href="/congregacao/grupos-campo"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-100 border border-surface-300 font-semibold text-typography-700 hover:text-primary-200 transition-colors"
+                                >
+                                    <span>Ir para Grupos de Campo</span>
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                </Link>
+                                <button
+                                    type="button"
+                                    disabled={isTogglingSync}
+                                    onClick={() => handleToggleUseFieldGroups(false)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-100 border border-surface-300 font-semibold text-typography-700 hover:text-rose-600 transition-colors cursor-pointer disabled:opacity-50"
+                                >
+                                    {isTogglingSync ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    ) : (
+                                        <Unlink className="w-3.5 h-3.5" />
+                                    )}
+                                    <span>Desvincular</span>
+                                </button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Metric Badges Strip */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-3 border-t border-surface-300">
@@ -320,7 +399,7 @@ function HospitalityGroupsPage() {
                                         Integrantes do Grupo:
                                     </span>
                                     {group.members && group.members.length > 0 ? (
-                                        <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto pr-1">
+                                        <div className="flex flex-wrap gap-1.5">
                                             {group.members.map(m => (
                                                 <span
                                                     key={m.id}
@@ -359,6 +438,45 @@ function HospitalityGroupsPage() {
                 items={reorderItems}
                 onSave={handleReorderSave}
             />
+
+            <Dialog
+                open={isSyncConfirmOpen}
+                onOpenChange={(open) => !open && setIsSyncConfirmOpen(false)}
+            >
+                <DialogContent className="sm:max-w-[460px]">
+                    <DialogHeader className="gap-3">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-primary-200/10 text-primary-200 flex items-center justify-center shrink-0">
+                                <Link2 className="w-5 h-5" />
+                            </div>
+                            <DialogTitle className="text-base sm:text-lg font-bold text-typography-900 text-left">
+                                Usar Grupos de Campo na Hospitalidade?
+                            </DialogTitle>
+                        </div>
+                        <DialogDescription className="text-xs sm:text-sm text-typography-600 leading-relaxed text-left">
+                            Os grupos de hospitalidade serão sincronizados com os <strong>Grupos de Campo</strong> (nomes, ordem e membros). Alterações futuras nos Grupos de Campo atualizarão a hospitalidade automaticamente.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <DialogFooter className="gap-2 sm:gap-0 mt-3">
+                        <UiButton
+                            variant="outline"
+                            onClick={() => setIsSyncConfirmOpen(false)}
+                            disabled={isTogglingSync}
+                        >
+                            Cancelar
+                        </UiButton>
+                        <UiButton
+                            onClick={() => handleToggleUseFieldGroups(true)}
+                            disabled={isTogglingSync}
+                            className="bg-primary-200 hover:bg-primary-300 text-white gap-2"
+                        >
+                            {isTogglingSync && <Loader2 className="w-4 h-4 animate-spin" />}
+                            <span>Confirmar e Sincronizar</span>
+                        </UiButton>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
 
             <ScrollToTopButton />
         </ContentDashboard>

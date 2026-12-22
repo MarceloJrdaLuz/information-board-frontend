@@ -95,6 +95,8 @@ export interface ICongregation {
     hourMeetingLifeAndMinistary?: string,
     dayMeetingPublic?: string,
     hourMeetingPublic?: string
+    cleaningUsesFieldGroups?: boolean
+    hospitalityUsesFieldGroups?: boolean
     meetingScheduleHistory?: ICongregationMeetingScheduleHistory[]
     type?: CongregationTypeEnum
     creatorCongregation?: ICongregation
