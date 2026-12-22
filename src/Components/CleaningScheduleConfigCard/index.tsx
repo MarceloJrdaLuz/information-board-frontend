@@ -29,6 +29,7 @@ export default function CleaningScheduleConfigCard() {
 
     const [config, setConfig] = useState<ICleaningScheduleConfig | null>(null);
     const [selectedMode, setSelectedMode] = useState<CleaningScheduleMode>(CleaningScheduleMode.WEEKLY);
+    const [showGroupMembers, setShowGroupMembers] = useState<boolean>(true);
     const [loading, setLoading] = useState(false);
 
     const urlConfig = congregation
@@ -42,6 +43,7 @@ export default function CleaningScheduleConfigCard() {
         if (fetchedConfig) {
             setConfig(fetchedConfig);
             setSelectedMode(fetchedConfig.mode);
+            setShowGroupMembers(fetchedConfig.showGroupMembers ?? true);
         }
     }, [fetchedConfig]);
 
@@ -49,10 +51,11 @@ export default function CleaningScheduleConfigCard() {
         setLoading(true);
         try {
             if (config) {
-                await updateCleaningScheduleConfig(config.id, selectedMode);
-                setConfig({ ...config, mode: selectedMode });
+                await updateCleaningScheduleConfig(config.id, selectedMode, showGroupMembers);
+                setConfig({ ...config, mode: selectedMode, showGroupMembers });
             } else if (congregation) {
-                await createCleaningScheduleConfig(congregation.id, selectedMode);
+                const created = await createCleaningScheduleConfig(congregation.id, selectedMode, showGroupMembers);
+                if (created) setConfig(created);
             }
         } catch (err) {
             console.error(err);
@@ -98,6 +101,25 @@ export default function CleaningScheduleConfigCard() {
                         );
                     })}
                 </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl border border-surface-300 bg-surface-200/30 flex items-start justify-between gap-3">
+                <label className="flex items-start gap-2.5 cursor-pointer select-none w-full">
+                    <input
+                        type="checkbox"
+                        checked={showGroupMembers}
+                        onChange={(e) => setShowGroupMembers(e.target.checked)}
+                        className="mt-0.5 w-4 h-4 rounded accent-primary-200 cursor-pointer shrink-0"
+                    />
+                    <div className="flex flex-col">
+                        <span className="text-xs font-bold text-typography-800">
+                            Exibir nomes dos participantes na programação
+                        </span>
+                        <span className="text-[11px] text-typography-500 mt-0.5 leading-relaxed">
+                            Quando desativado, apenas o nome do grupo é exibido na tabela, no PDF e na área pública.
+                        </span>
+                    </div>
+                </label>
             </div>
 
             <div className="pt-2">

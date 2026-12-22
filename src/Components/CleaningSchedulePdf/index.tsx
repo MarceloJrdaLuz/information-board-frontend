@@ -26,12 +26,14 @@ interface ICleaningSchedulePdfProps {
     schedule: ICleaningScheduleResponse;
     congregationName?: string;
     scale?: number;
+    showGroupName?: boolean;
 }
 
 export default function CleaningSchedulePdf({
     schedule,
     congregationName,
     scale = 1,
+    showGroupName = false,
 }: ICleaningSchedulePdfProps) {
 
     const styles = StyleSheet.create({
@@ -141,6 +143,14 @@ export default function CleaningSchedulePdf({
                         .filter(Boolean)
                         .join(" – ");
 
+                    const baseGroupColumnText = showGroupName
+                        ? (item.group?.name?.trim() || publishersDisplay)
+                        : publishersDisplay;
+
+                    const groupColumnText = item.isGeneralCleaning
+                        ? `${baseGroupColumnText} (Limpeza Geral)`
+                        : baseGroupColumnText;
+
                     const formattedDate = item.date
                         ? dayjs(item.date).format("dddd – DD [de] MMMM").replace(/^\w/, s => s.toUpperCase())
                         : "";
@@ -163,7 +173,7 @@ export default function CleaningSchedulePdf({
                             </View>
 
                             <View style={styles.pubCol}>
-                                <Text style={styles.pubText}>{publishersDisplay}</Text>
+                                <Text style={styles.pubText}>{groupColumnText}</Text>
                             </View>
                         </View>
                     );

@@ -51,9 +51,12 @@ export const generateCleaningScheduleAtom = atom(
 
 export const createCleaningScheduleConfigAtom = atom(
   null, // valor inicial → write-only atom
-  async (_get, _set, congregation_id: string, mode: CleaningScheduleMode) => {
+  async (_get, _set, congregation_id: string, mode: CleaningScheduleMode, showGroupMembers: boolean = true) => {
     try {
-      const res = await api.post(`${API_ROUTES.CLEANING_SCHEDULES_CONFIG}/congregation/${congregation_id}`, { mode })
+      const res = await api.post(`${API_ROUTES.CLEANING_SCHEDULES_CONFIG}/congregation/${congregation_id}`, {
+        mode,
+        showGroupMembers,
+      })
 
       _set(handleSubmitSuccessAtom, {
         messageSuccess: "Configuração da programação de limpeza criada com sucesso!",
@@ -79,9 +82,12 @@ export const createCleaningScheduleConfigAtom = atom(
 
 export const updateCleaningScheduleConfigAtom = atom(
   null, // valor inicial → write-only atom
-  async (_get, _set, config_id: string, mode: CleaningScheduleMode) => {
+  async (_get, _set, config_id: string, mode: CleaningScheduleMode, showGroupMembers?: boolean) => {
     try {
-      const res = await api.patch(`${API_ROUTES.CLEANING_SCHEDULES_CONFIG}/${config_id}`, { mode })
+      const res = await api.patch(`${API_ROUTES.CLEANING_SCHEDULES_CONFIG}/${config_id}`, {
+        mode,
+        ...(showGroupMembers !== undefined ? { showGroupMembers } : {}),
+      })
 
       _set(handleSubmitSuccessAtom, {
         messageSuccess: "Configuração da programação de limpeza atualizada com sucesso!",
@@ -173,6 +179,27 @@ export const updateCleaningScheduleGroupAtom = atom(
       console.error(err)
       _set(handleSubmitErrorAtom, {
         messageError: "Erro ao alterar o grupo da limpeza."
+      })
+      throw err
+    }
+  }
+)
+
+export const toggleGeneralCleaningAtom = atom(
+  null,
+  async (_get, _set, schedule_id: string, isGeneralCleaning: boolean) => {
+    try {
+      const res = await api.patch(`${API_ROUTES.CLEANING_SCHEDULES}/${schedule_id}`, { isGeneralCleaning })
+      _set(handleSubmitSuccessAtom, {
+        messageSuccess: isGeneralCleaning
+          ? "Limpeza Geral marcada nesta semana!"
+          : "Marcação de Limpeza Geral removida.",
+      })
+      return res.data
+    } catch (err: any) {
+      console.error(err)
+      _set(handleSubmitErrorAtom, {
+        messageError: "Erro ao atualizar Limpeza Geral."
       })
       throw err
     }

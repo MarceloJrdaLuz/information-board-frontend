@@ -35,6 +35,7 @@ export interface IFormDataCleaningGroup {
 export interface ICleaningScheduleConfig {
     id: string
     mode: CleaningScheduleMode,
+    showGroupMembers?: boolean,
     congregation: ICongregation
 }
 
@@ -59,6 +60,7 @@ export interface ICleaningSchedule {
     weekdayNumber: number,
     weekdayName: string
     isPast?: boolean
+    isGeneralCleaning?: boolean
     group: {
         id: string
         order: number,
@@ -69,6 +71,7 @@ export interface ICleaningSchedule {
 
 export interface ICleaningScheduleResponse {
     schedules: ICleaningSchedule[]
+    showGroupMembers?: boolean
 }
 
 export interface GeneratedSchedule {
