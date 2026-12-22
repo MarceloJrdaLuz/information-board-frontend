@@ -82,40 +82,9 @@ export const MidweekWeekHeader: React.FC<MidweekWeekHeaderProps> = ({
                 </div>
             </div>
 
-            {/* Cânticos e Designações Gerais */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {/* 1. Cânticos (Início, Meio, Fim) com seletor manual */}
-                <div className="flex flex-col gap-2 p-3 bg-surface-200 rounded-lg border border-surface-300">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-typography-800">
-                            <Music className="h-4 w-4 text-indigo-500" />
-                            <span>Cânticos</span>
-                        </div>
-                        <span className="text-[10px] text-typography-500 italic">
-                            (Clique p/ trocar)
-                        </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-1.5">
-                        <MidweekSongSelect
-                            label="Início"
-                            value={schedule.songOpen}
-                            onChange={(num) => onUpdateSchedule({ songOpen: num })}
-                        />
-                        <MidweekSongSelect
-                            label="Meio"
-                            value={schedule.songMiddle}
-                            onChange={(num) => onUpdateSchedule({ songMiddle: num })}
-                        />
-                        <MidweekSongSelect
-                            label="Fim"
-                            value={schedule.songEnd}
-                            onChange={(num) => onUpdateSchedule({ songEnd: num })}
-                        />
-                    </div>
-                </div>
-
-                {/* 2. Presidente da Reunião */}
+            {/* Abertura da Reunião: Presidente, Cântico Inicial e Oração Inicial */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* 1. Presidente da Reunião */}
                 <div className="flex flex-col gap-1.5 p-3 bg-surface-200 rounded-lg border border-surface-300">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-typography-800">
@@ -148,6 +117,24 @@ export const MidweekWeekHeader: React.FC<MidweekWeekHeaderProps> = ({
                     />
                 </div>
 
+                {/* 2. Cântico Inicial */}
+                <div className="flex flex-col gap-1.5 p-3 bg-surface-200 rounded-lg border border-surface-300">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-typography-800">
+                            <Music className="h-4 w-4 text-indigo-500" />
+                            <span>Cântico Inicial</span>
+                        </div>
+                        <span className="text-[10px] text-typography-500 italic">
+                            (Clique p/ trocar)
+                        </span>
+                    </div>
+
+                    <MidweekSongSelect
+                        value={schedule.songOpen}
+                        onChange={(num) => onUpdateSchedule({ songOpen: num })}
+                    />
+                </div>
+
                 {/* 3. Oração Inicial */}
                 <div className="flex flex-col gap-1.5 p-3 bg-surface-200 rounded-lg border border-surface-300">
                     <div className="flex items-center justify-between">
@@ -175,26 +162,6 @@ export const MidweekWeekHeader: React.FC<MidweekWeekHeaderProps> = ({
                         onChange={(pubId, customName) => onUpdateSchedule({
                             opening_prayer_id: pubId,
                             custom_opening_prayer_name: customName ?? null
-                        })}
-                        placeholder="Selecione o irmão..."
-                    />
-                </div>
-
-                {/* 4. Oração Final */}
-                <div className="flex flex-col gap-1.5 p-3 bg-surface-200 rounded-lg border border-surface-300">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-typography-800">Oração Final</span>
-                    </div>
-
-                    <MidweekPublisherSelect
-                        scheduleId={schedule.id}
-                        role="CLOSING_PRAYER"
-                        value={schedule.closing_prayer_id}
-                        customName={schedule.custom_closing_prayer_name}
-                        publisher={schedule.closingPrayer}
-                        onChange={(pubId, customName) => onUpdateSchedule({
-                            closing_prayer_id: pubId,
-                            custom_closing_prayer_name: customName ?? null
                         })}
                         placeholder="Selecione o irmão..."
                     />

@@ -3,7 +3,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/Components/ui/popover
 import { Music, Check, Edit2 } from "lucide-react";
 
 interface MidweekSongSelectProps {
-    label: string;
+    label?: string;
     value?: number | null;
     onChange: (songNumber: number) => void;
 }
@@ -29,12 +29,14 @@ export const MidweekSongSelect: React.FC<MidweekSongSelectProps> = ({
                 <button
                     type="button"
                     className="flex flex-col items-center justify-center bg-surface-100 hover:bg-surface-300/40 py-2 px-1 rounded-lg border border-surface-300 transition-colors group cursor-pointer w-full text-center relative"
-                    title={`Clique para alterar o Cântico do ${label}`}
+                    title={label ? `Clique para alterar o Cântico (${label})` : "Clique para alterar o Cântico"}
                 >
-                    <span className="text-[10px] text-typography-500 font-semibold uppercase tracking-wider block text-center w-full">
-                        {label}
-                    </span>
-                    <span className="font-bold text-xs sm:text-sm text-typography-900 mt-1 block text-center w-full truncate">
+                    {label && (
+                        <span className="text-[10px] text-typography-500 font-semibold uppercase tracking-wider block text-center w-full">
+                            {label}
+                        </span>
+                    )}
+                    <span className={`font-bold text-xs sm:text-sm text-typography-900 ${label ? "mt-1" : ""} block text-center w-full truncate`}>
                         {value ? `Nº ${value}` : "—"}
                     </span>
                 </button>
@@ -44,7 +46,7 @@ export const MidweekSongSelect: React.FC<MidweekSongSelectProps> = ({
                 <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-typography-800 border-b border-surface-300 pb-1.5 px-1">
                         <Music className="h-3.5 w-3.5 text-indigo-500" />
-                        <span>Selecionar Cântico ({label})</span>
+                        <span>{label ? `Selecionar Cântico (${label})` : "Selecionar Cântico"}</span>
                     </div>
 
                     <input

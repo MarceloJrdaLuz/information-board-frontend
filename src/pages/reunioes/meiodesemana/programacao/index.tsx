@@ -3,10 +3,12 @@ import ContentDashboard from "@/Components/ContentDashboard";
 import { MidweekAutoAssignModal } from "@/Components/Midweek/MidweekAutoAssignModal";
 import { MidweekCustomPartModal } from "@/Components/Midweek/MidweekCustomPartModal";
 import { MidweekMonthSchedulePdfModal } from "@/Components/Midweek/MidweekMonthSchedulePdf";
+import { MidweekPublisherSelect } from "@/Components/Midweek/MidweekPublisherSelect";
 import { MidweekS89PdfModal } from "@/Components/Midweek/MidweekS89Pdf";
 import { MidweekSectionLiving } from "@/Components/Midweek/MidweekSectionLiving";
 import { MidweekSectionMinistry } from "@/Components/Midweek/MidweekSectionMinistry";
 import { MidweekSectionTreasures } from "@/Components/Midweek/MidweekSectionTreasures";
+import { MidweekSongSelect } from "@/Components/Midweek/MidweekSongSelect";
 import { MidweekUploadXmlModal } from "@/Components/Midweek/MidweekUploadXmlModal";
 import { MidweekWeekHeader } from "@/Components/Midweek/MidweekWeekHeader";
 import ScrollToTopButton from "@/Components/ScrollToTopButton";
@@ -34,6 +36,7 @@ import {
     ChevronRight,
     FileText,
     Loader2,
+    Music,
     Printer,
     UploadCloud,
     Users,
@@ -542,6 +545,29 @@ function MidweekScheduleAssistantPage() {
                             onOpenCustomPartModal={() => openCustomPartForSection(MidweekSection.MINISTRY)}
                         />
 
+                        {/* Cântico do Meio (entre Faça Seu Melhor e Nossa Vida Cristã) */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-surface-300 bg-surface-100 shadow-sm">
+                            <div className="flex items-center gap-2.5">
+                                <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-500">
+                                    <Music className="h-4 w-4" />
+                                </div>
+                                <div>
+                                    <span className="text-sm font-bold text-typography-900 block">
+                                        Cântico do Meio
+                                    </span>
+                                    <span className="text-[11px] text-typography-500">
+                                        Intervalo entre Faça Seu Melhor no Ministério e Nossa Vida Cristã
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="w-full sm:w-44">
+                                <MidweekSongSelect
+                                    value={currentSchedule.songMiddle}
+                                    onChange={(num) => handleUpdateSchedule({ songMiddle: num })}
+                                />
+                            </div>
+                        </div>
+
                         {/* Seção 3: Nossa Vida Cristã */}
                         <MidweekSectionLiving
                             schedule={currentSchedule}
@@ -553,6 +579,43 @@ function MidweekScheduleAssistantPage() {
                             onOpenCustomPartModal={() => openCustomPartForSection(MidweekSection.LIVING)}
                             startPartNumber={startLivingPartNumber}
                         />
+
+                        {/* Encerramento da Reunião: Cântico Final e Oração Final */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-surface-300 bg-surface-100 shadow-sm">
+                            <div className="flex flex-col gap-1.5 p-3 bg-surface-200 rounded-lg border border-surface-300">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-1.5 text-xs font-bold text-typography-800">
+                                        <Music className="h-4 w-4 text-indigo-500" />
+                                        <span>Cântico Final</span>
+                                    </div>
+                                    <span className="text-[10px] text-typography-500 italic">
+                                        (Clique p/ trocar)
+                                    </span>
+                                </div>
+                                <MidweekSongSelect
+                                    value={currentSchedule.songEnd}
+                                    onChange={(num) => handleUpdateSchedule({ songEnd: num })}
+                                />
+                            </div>
+
+                            <div className="flex flex-col gap-1.5 p-3 bg-surface-200 rounded-lg border border-surface-300">
+                                <span className="text-xs font-bold text-typography-800">
+                                    Oração Final
+                                </span>
+                                <MidweekPublisherSelect
+                                    scheduleId={currentSchedule.id}
+                                    role="CLOSING_PRAYER"
+                                    value={currentSchedule.closing_prayer_id}
+                                    customName={currentSchedule.custom_closing_prayer_name}
+                                    publisher={currentSchedule.closingPrayer}
+                                    onChange={(pubId, customName) => handleUpdateSchedule({
+                                        closing_prayer_id: pubId,
+                                        custom_closing_prayer_name: customName ?? null
+                                    })}
+                                    placeholder="Selecione o irmão..."
+                                />
+                            </div>
+                        </div>
                     </div>
                 ) : null}
             </div>
