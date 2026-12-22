@@ -211,6 +211,9 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
     const hasStageMics = config
         ? (config.midweekStageMicsCount > 0 || config.weekendStageMicsCount > 0)
         : weeks.some(w => w.schedules.some(s => s.assignments.some(a => a.role === MechanicalRole.STAGE_MIC)));
+    const hasOpenCloseHall = config
+        ? ((config.midweekOpenHallCount ?? 0) > 0 || (config.weekendOpenHallCount ?? 0) > 0 || (config.midweekCloseHallCount ?? 0) > 0 || (config.weekendCloseHallCount ?? 0) > 0)
+        : weeks.some(w => w.schedules.some(s => s.assignments.some(a => a.role === MechanicalRole.OPEN_HALL || a.role === MechanicalRole.CLOSE_HALL || a.role === MechanicalRole.OPEN_AND_CLOSE_HALL)));
 
     const isSameTeamWholeWeek =
         Boolean(config?.sameTeamWholeWeek) ||
@@ -238,14 +241,16 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
     const weightSoundMedia = hasSoundMediaCol ? 24 : 0;
     const weightRovingMics = hasRovingMics ? 24 : 0;
     const weightStageMics = hasStageMics ? 14 : 0;
+    const weightOpenCloseHall = hasOpenCloseHall ? 18 : 0;
 
-    const totalWeight = weightAttendants + weightSoundMedia + weightRovingMics + weightStageMics || 1;
+    const totalWeight = weightAttendants + weightSoundMedia + weightRovingMics + weightStageMics + weightOpenCloseHall || 1;
 
     const widthDate = `${dateColWidth}%`;
     const widthAttendants = `${Math.round((weightAttendants / totalWeight) * remainingWidth)}%`;
     const widthSoundMedia = `${Math.round((weightSoundMedia / totalWeight) * remainingWidth)}%`;
     const widthRovingMics = `${Math.round((weightRovingMics / totalWeight) * remainingWidth)}%`;
     const widthStageMics = `${Math.round((weightStageMics / totalWeight) * remainingWidth)}%`;
+    const widthOpenCloseHall = `${Math.round((weightOpenCloseHall / totalWeight) * remainingWidth)}%`;
 
     const isVeryLong = weeks.length > 16;
     const dynamicRowPadding = isVeryLong ? 3.5 : 5.5;
@@ -278,14 +283,17 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                             {isSameTeamWholeWeek ? "Semana / Reuniões" : "Reunião"}
                         </Text>
                         {hasAttendants && (
-                            <Text style={[styles.headerCell, { width: widthAttendants, fontSize: dynamicTableHeaderFontSize }]}>
+                            <Text style={[
+                                hasSoundMediaCol || hasRovingMics || hasStageMics || hasOpenCloseHall ? styles.headerCell : styles.headerCellLast,
+                                { width: widthAttendants, fontSize: dynamicTableHeaderFontSize }
+                            ]}>
                                 Indicadores
                             </Text>
                         )}
                         {hasSoundMediaCol && (
                             <Text
                                 style={[
-                                    hasRovingMics || hasStageMics ? styles.headerCell : styles.headerCellLast,
+                                    hasRovingMics || hasStageMics || hasOpenCloseHall ? styles.headerCell : styles.headerCellLast,
                                     { width: widthSoundMedia, fontSize: dynamicTableHeaderFontSize }
                                 ]}
                             >
@@ -295,7 +303,7 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                         {hasRovingMics && (
                             <Text
                                 style={[
-                                    hasStageMics ? styles.headerCell : styles.headerCellLast,
+                                    hasStageMics || hasOpenCloseHall ? styles.headerCell : styles.headerCellLast,
                                     { width: widthRovingMics, fontSize: dynamicTableHeaderFontSize }
                                 ]}
                             >
@@ -303,8 +311,16 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                             </Text>
                         )}
                         {hasStageMics && (
-                            <Text style={[styles.headerCellLast, { width: widthStageMics, fontSize: dynamicTableHeaderFontSize }]}>
+                            <Text style={[
+                                hasOpenCloseHall ? styles.headerCell : styles.headerCellLast,
+                                { width: widthStageMics, fontSize: dynamicTableHeaderFontSize }
+                            ]}>
                                 Pedestal
+                            </Text>
+                        )}
+                        {hasOpenCloseHall && (
+                            <Text style={[styles.headerCellLast, { width: widthOpenCloseHall, fontSize: dynamicTableHeaderFontSize }]}>
+                                Abrir / Fechar
                             </Text>
                         )}
                     </View>
@@ -365,6 +381,15 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                             const stageMics = activeSched.assignments.filter(
                                 a => a.role === MechanicalRole.STAGE_MIC
                             );
+                            const openHall = activeSched.assignments.filter(
+                                a => a.role === MechanicalRole.OPEN_HALL
+                            );
+                            const closeHall = activeSched.assignments.filter(
+                                a => a.role === MechanicalRole.CLOSE_HALL
+                            );
+                            const openAndCloseHall = activeSched.assignments.filter(
+                                a => a.role === MechanicalRole.OPEN_AND_CLOSE_HALL
+                            );
 
                             const midweekText = midweekSched ? dayjs(midweekSched.date).format("ddd, DD/MM") : "";
                             const weekendText = weekendSched ? dayjs(weekendSched.date).format("ddd, DD/MM") : "";
@@ -400,7 +425,7 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                                     {hasSoundMediaCol && (
                                         <View
                                             style={[
-                                                hasRovingMics || hasStageMics ? styles.cell : styles.cellLast,
+                                                hasRovingMics || hasStageMics || hasOpenCloseHall ? styles.cell : styles.cellLast,
                                                 { width: widthSoundMedia }
                                             ]}
                                         >
@@ -437,7 +462,7 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                                     {hasRovingMics && (
                                         <View
                                             style={[
-                                                hasStageMics ? styles.cell : styles.cellLast,
+                                                hasStageMics || hasOpenCloseHall ? styles.cell : styles.cellLast,
                                                 { width: widthRovingMics }
                                             ]}
                                         >
@@ -458,7 +483,7 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
 
                                     {/* Pedestal */}
                                     {hasStageMics && (
-                                        <View style={[styles.cellLast, { width: widthStageMics }]}>
+                                        <View style={[hasOpenCloseHall ? styles.cell : styles.cellLast, { width: widthStageMics }]}>
                                             {stageMics.length > 0 ? (
                                                 stageMics.map((a) => (
                                                     <Text key={a.id} style={styles.itemText}>
@@ -467,6 +492,33 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                                                     </Text>
                                                 ))
                                             ) : (
+                                                <Text style={styles.emptySlotText}>-</Text>
+                                            )}
+                                        </View>
+                                    )}
+
+                                    {/* Abrir / Fechar Salão */}
+                                    {hasOpenCloseHall && (
+                                        <View style={[styles.cellLast, { width: widthOpenCloseHall }]}>
+                                            {openAndCloseHall.map((a) => (
+                                                <Text key={a.id} style={styles.itemText}>
+                                                    <Text style={styles.itemLabel}>• Abrir/Fechar: </Text>
+                                                    {a.publisher?.nickname || a.publisher?.fullName || "-"}
+                                                </Text>
+                                            ))}
+                                            {openHall.map((a) => (
+                                                <Text key={a.id} style={styles.itemText}>
+                                                    <Text style={styles.itemLabel}>• Abrir: </Text>
+                                                    {a.publisher?.nickname || a.publisher?.fullName || "-"}
+                                                </Text>
+                                            ))}
+                                            {closeHall.map((a) => (
+                                                <Text key={a.id} style={styles.itemText}>
+                                                    <Text style={styles.itemLabel}>• Fechar: </Text>
+                                                    {a.publisher?.nickname || a.publisher?.fullName || "-"}
+                                                </Text>
+                                            ))}
+                                            {openAndCloseHall.length === 0 && openHall.length === 0 && closeHall.length === 0 && (
                                                 <Text style={styles.emptySlotText}>-</Text>
                                             )}
                                         </View>
@@ -502,6 +554,15 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                                     );
                                     const stageMics = sched.assignments.filter(
                                         a => a.role === MechanicalRole.STAGE_MIC
+                                    );
+                                    const openHall = sched.assignments.filter(
+                                        a => a.role === MechanicalRole.OPEN_HALL
+                                    );
+                                    const closeHall = sched.assignments.filter(
+                                        a => a.role === MechanicalRole.CLOSE_HALL
+                                    );
+                                    const openAndCloseHall = sched.assignments.filter(
+                                        a => a.role === MechanicalRole.OPEN_AND_CLOSE_HALL
                                     );
 
                                     const isMidweek = sched.meetingType === MechanicalMeetingType.MIDWEEK;
@@ -544,7 +605,7 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                                             {hasSoundMediaCol && (
                                                 <View
                                                     style={[
-                                                        hasRovingMics || hasStageMics ? styles.cell : styles.cellLast,
+                                                        hasRovingMics || hasStageMics || hasOpenCloseHall ? styles.cell : styles.cellLast,
                                                         { width: widthSoundMedia }
                                                     ]}
                                                 >
@@ -581,7 +642,7 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                                             {hasRovingMics && (
                                                 <View
                                                     style={[
-                                                        hasStageMics ? styles.cell : styles.cellLast,
+                                                        hasStageMics || hasOpenCloseHall ? styles.cell : styles.cellLast,
                                                         { width: widthRovingMics }
                                                     ]}
                                                 >
@@ -602,7 +663,7 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
 
                                             {/* Pedestal */}
                                             {hasStageMics && (
-                                                <View style={[styles.cellLast, { width: widthStageMics }]}>
+                                                <View style={[hasOpenCloseHall ? styles.cell : styles.cellLast, { width: widthStageMics }]}>
                                                     {stageMics.length > 0 ? (
                                                         stageMics.map((a) => (
                                                             <Text key={a.id} style={styles.itemText}>
@@ -611,6 +672,33 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                                                             </Text>
                                                         ))
                                                     ) : (
+                                                        <Text style={styles.emptySlotText}>-</Text>
+                                                    )}
+                                                </View>
+                                            )}
+
+                                            {/* Abrir / Fechar Salão */}
+                                            {hasOpenCloseHall && (
+                                                <View style={[styles.cellLast, { width: widthOpenCloseHall }]}>
+                                                    {openAndCloseHall.map((a) => (
+                                                        <Text key={a.id} style={styles.itemText}>
+                                                            <Text style={styles.itemLabel}>• Abrir/Fechar: </Text>
+                                                            {a.publisher?.nickname || a.publisher?.fullName || "-"}
+                                                        </Text>
+                                                    ))}
+                                                    {openHall.map((a) => (
+                                                        <Text key={a.id} style={styles.itemText}>
+                                                            <Text style={styles.itemLabel}>• Abrir: </Text>
+                                                            {a.publisher?.nickname || a.publisher?.fullName || "-"}
+                                                        </Text>
+                                                    ))}
+                                                    {closeHall.map((a) => (
+                                                        <Text key={a.id} style={styles.itemText}>
+                                                            <Text style={styles.itemLabel}>• Fechar: </Text>
+                                                            {a.publisher?.nickname || a.publisher?.fullName || "-"}
+                                                        </Text>
+                                                    ))}
+                                                    {openAndCloseHall.length === 0 && openHall.length === 0 && closeHall.length === 0 && (
                                                         <Text style={styles.emptySlotText}>-</Text>
                                                     )}
                                                 </View>

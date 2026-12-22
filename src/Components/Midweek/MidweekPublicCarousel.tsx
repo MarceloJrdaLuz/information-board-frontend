@@ -36,6 +36,9 @@ export const MechanicalRoleLabels: Record<string, string> = {
     SOUND_AND_MEDIA: "Som e Mídias",
     ROVING_MIC: "Microfone Volante",
     STAGE_MIC: "Pedestal",
+    OPEN_HALL: "Abrir o Salão",
+    CLOSE_HALL: "Fechar o Salão",
+    OPEN_AND_CLOSE_HALL: "Abrir e Fechar o Salão",
 };
 
 // ---- Tipos da programação de meio de semana ----
@@ -504,7 +507,7 @@ export default function MidweekPublicCarousel({ schedules, mechanicalSchedules }
 
                                             {week.auxCounselor1 && (
                                                 <span className="text-[11px] font-semibold bg-black/15 px-2.5 py-0.5 rounded-lg backdrop-blur-xs">
-                                                    Conselheiro Sala B: {week.auxCounselor1}
+                                                    Dirigente Sala B: {week.auxCounselor1}
                                                 </span>
                                             )}
                                         </div>

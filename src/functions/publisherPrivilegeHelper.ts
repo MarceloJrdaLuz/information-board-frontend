@@ -61,7 +61,8 @@ const codeToLegacyMap: Record<PrivilegeCode, { pt: string; en: string }> = {
     [PrivilegeCode.SOUND]: { pt: Privileges.SOM, en: "Sound" },
     [PrivilegeCode.MEDIA]: { pt: Privileges.MIDIAS, en: "Media" },
     [PrivilegeCode.SOUND_AND_MEDIA]: { pt: Privileges.SOMEMIDIAS, en: "Sound and Media" },
-    [PrivilegeCode.STAGE_ATTENDANT]: { pt: Privileges.PEDESTAL, en: "Stage Attendant" }
+    [PrivilegeCode.STAGE_ATTENDANT]: { pt: Privileges.PEDESTAL, en: "Stage Attendant" },
+    [PrivilegeCode.OPEN_AND_CLOSE_HALL]: { pt: Privileges.ABRIRFECHARSALAO, en: "Open and Close Hall" }
 }
 
 const legacyToCodeMap: Partial<Record<Privileges, PrivilegeCode>> = {
@@ -84,7 +85,8 @@ const legacyToCodeMap: Partial<Record<Privileges, PrivilegeCode>> = {
     [Privileges.SOM]: PrivilegeCode.SOUND,
     [Privileges.MIDIAS]: PrivilegeCode.MEDIA,
     [Privileges.SOMEMIDIAS]: PrivilegeCode.SOUND_AND_MEDIA,
-    [Privileges.PEDESTAL]: PrivilegeCode.STAGE_ATTENDANT
+    [Privileges.PEDESTAL]: PrivilegeCode.STAGE_ATTENDANT,
+    [Privileges.ABRIRFECHARSALAO]: PrivilegeCode.OPEN_AND_CLOSE_HALL
 }
 
 /**

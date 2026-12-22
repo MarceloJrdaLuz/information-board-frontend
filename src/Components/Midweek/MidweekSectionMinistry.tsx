@@ -1,13 +1,15 @@
 import { MidweekMinistryIcon } from "@/Components/Icons/MidweekIcons";
 import { Button } from "@/Components/ui/button";
-import { IMidweekMeetingPart, MidweekPartType, MidweekRoom } from "@/types/midweek";
+import { IMidweekMeetingPart, IMidweekSchedule, MidweekPartType, MidweekRoom } from "@/types/midweek";
 import { getLessonDetails } from "@/utils/midweekLessons";
-import { Check, Clock, Copy, Layers, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Check, Clock, Copy, Layers, Pencil, Plus, Trash2, UserCheck, X } from "lucide-react";
 import React, { useState } from "react";
 import { MidweekPublisherSelect } from "./MidweekPublisherSelect";
 
 interface MidweekSectionMinistryProps {
+    schedule?: IMidweekSchedule;
     parts: IMidweekMeetingPart[];
+    onUpdateSchedule?: (data: Partial<IMidweekSchedule>) => Promise<void>;
     onUpdatePart: (partId: string, data: Partial<IMidweekMeetingPart>) => Promise<void>;
     onDuplicateRoom: (targetRoom: MidweekRoom) => Promise<void>;
     onDeletePart?: (partId: string) => Promise<void>;
@@ -16,7 +18,9 @@ interface MidweekSectionMinistryProps {
 }
 
 export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
+    schedule,
     parts,
+    onUpdateSchedule,
     onUpdatePart,
     onDuplicateRoom,
     onDeletePart,
@@ -141,6 +145,58 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
                     )}
                 </div>
             </div>
+
+            {/* Dirigente da Sala Adicional (Sala B / Sala C) */}
+            {activeRoom !== MidweekRoom.MAIN && schedule && onUpdateSchedule && (
+                <div className="mx-3 mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                        <UserCheck className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                        <div>
+                            <span className="text-xs font-bold text-typography-900 block">
+                                {activeRoom === MidweekRoom.AUXILIARY_1
+                                    ? "Dirigente da Sala B (Adicional 1)"
+                                    : "Dirigente da Sala C (Adicional 2)"}
+                            </span>
+                            <span className="text-[11px] text-typography-500">
+                                Conselheiro responsável por conduzir e aconselhar nesta sala
+                            </span>
+                        </div>
+                    </div>
+                    <div className="w-full sm:w-64">
+                        {activeRoom === MidweekRoom.AUXILIARY_1 ? (
+                            <MidweekPublisherSelect
+                                scheduleId={schedule.id}
+                                role="AUX_COUNSELOR"
+                                value={schedule.aux_counselor_1_id}
+                                customName={schedule.custom_aux_counselor_1_name}
+                                publisher={schedule.auxCounselor1}
+                                onChange={(pubId, customName) =>
+                                    onUpdateSchedule({
+                                        aux_counselor_1_id: pubId,
+                                        custom_aux_counselor_1_name: customName ?? null,
+                                    })
+                                }
+                                placeholder="Selecione o dirigente da Sala B..."
+                            />
+                        ) : (
+                            <MidweekPublisherSelect
+                                scheduleId={schedule.id}
+                                role="AUX_COUNSELOR"
+                                value={schedule.aux_counselor_2_id}
+                                customName={schedule.custom_aux_counselor_2_name}
+                                publisher={schedule.auxCounselor2}
+                                onChange={(pubId, customName) =>
+                                    onUpdateSchedule({
+                                        aux_counselor_2_id: pubId,
+                                        custom_aux_counselor_2_name: customName ?? null,
+                                    })
+                                }
+                                placeholder="Selecione o dirigente da Sala C..."
+                            />
+                        )}
+                    </div>
+                </div>
+            )}
 
             {/* Ações de Sala Auxiliar */}
             {activeRoom !== MidweekRoom.MAIN && filteredParts.length === 0 && (

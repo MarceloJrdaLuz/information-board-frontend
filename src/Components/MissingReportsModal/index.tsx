@@ -1,7 +1,13 @@
+import WhatsAppIcon from "@/Components/Icons/WhatsAppIcon"
 import { IPublisher } from "@/types/types"
+import {
+  formatMissingReportsText,
+  groupMissingPublishers,
+  openWhatsAppMissingReports,
+} from "@/utils/missingReportsHelper"
 import * as Popover from "@radix-ui/react-popover"
 import { AlertCircle, CheckCircle2, ChevronDownIcon, CopyCheck, CopyIcon, Users } from "lucide-react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 interface MissingReportsModalProps {
   missingReportsNumber: number
@@ -15,15 +21,26 @@ export default function MissingReportsModal({
   const [copySuccess, setCopySuccess] = useState(false)
   const [open, setOpen] = useState(false)
 
+  const missingGroups = useMemo(
+    () => groupMissingPublishers(missingReports || []),
+    [missingReports]
+  )
+
   const handleCopyToClipboard = () => {
     if (missingReports && missingReports.length > 0) {
-      const dataToCopy = missingReports.map((r) => r.fullName).join("\n")
+      const dataToCopy = formatMissingReportsText(missingReports, undefined, false)
       navigator.clipboard.writeText(dataToCopy)
       setCopySuccess(true)
 
       setTimeout(() => {
         setCopySuccess(false)
       }, 3000)
+    }
+  }
+
+  const handleShareWhatsApp = () => {
+    if (missingReports && missingReports.length > 0) {
+      openWhatsAppMissingReports(missingReports)
     }
   }
 
@@ -69,48 +86,64 @@ export default function MissingReportsModal({
             </div>
 
             {!isAllSent && (
-              <button
-                onClick={handleCopyToClipboard}
-                className="flex items-center gap-1 text-xs text-primary-200 hover:text-primary-150 font-medium cursor-pointer p-1 rounded hover:bg-primary-200/10 transition-colors"
-                title="Copiar lista de nomes"
-              >
-                {copySuccess ? (
-                  <>
-                    <span className="text-emerald-600 font-semibold">Copiado!</span>
-                    <CopyCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  </>
-                ) : (
-                  <>
-                    <span>Copiar</span>
-                    <CopyIcon className="w-3.5 h-3.5" />
-                  </>
-                )}
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={handleShareWhatsApp}
+                  className="flex items-center gap-1 text-xs text-emerald-600 hover:text-emerald-700 font-medium cursor-pointer p-1 rounded hover:bg-emerald-500/10 transition-colors"
+                  title="Compartilhar no WhatsApp"
+                >
+                  <WhatsAppIcon w="14" h="14" />
+                  <span>WhatsApp</span>
+                </button>
+                <button
+                  onClick={handleCopyToClipboard}
+                  className="flex items-center gap-1 text-xs text-primary-200 hover:text-primary-150 font-medium cursor-pointer p-1 rounded hover:bg-primary-200/10 transition-colors"
+                  title="Copiar lista de nomes"
+                >
+                  {copySuccess ? (
+                    <>
+                      <span className="text-emerald-600 font-semibold">Copiado!</span>
+                      <CopyCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    </>
+                  ) : (
+                    <>
+                      <span>Copiar</span>
+                      <CopyIcon className="w-3.5 h-3.5" />
+                    </>
+                  )}
+                </button>
+              </div>
             )}
           </div>
 
           {/* Lista */}
-          <ul className="p-0 max-h-72 overflow-y-auto thin-scrollbar space-y-1">
+          <div className="max-h-72 overflow-y-auto thin-scrollbar space-y-2.5">
             {missingReports && missingReports.length > 0 ? (
-              missingReports.map((missingReport) => (
-                <li
-                  key={missingReport.id}
-                  className="py-1.5 px-2.5 rounded-lg text-xs font-medium text-typography-800 hover:bg-surface-200/70 transition-colors flex items-center justify-between"
-                >
-                  <span className="truncate">{missingReport.fullName}</span>
-                  {missingReport.group?.number && (
-                    <span className="text-[10px] text-typography-500 bg-surface-200 px-1.5 py-0.5 rounded shrink-0 ml-2">
-                      G{missingReport.group.number}
-                    </span>
+              missingGroups.groups.map((group) => (
+                <div key={group.key} className="space-y-1">
+                  {group.label && (
+                    <div className="text-[11px] font-bold text-primary-200 px-2 pt-1 pb-0.5 border-b border-surface-200">
+                      {group.label} ({group.publishers.length})
+                    </div>
                   )}
-                </li>
+                  <ul className="p-0 space-y-0.5">
+                    {group.publishers.map((missingReport) => (
+                      <li
+                        key={missingReport.id}
+                        className="py-1.5 px-2.5 rounded-lg text-xs font-medium text-typography-800 hover:bg-surface-200/70 transition-colors flex items-center justify-between"
+                      >
+                        <span className="truncate">{missingReport.fullName}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))
             ) : (
-              <li className="py-4 text-center text-xs text-emerald-600 font-medium">
+              <div className="py-4 text-center text-xs text-emerald-600 font-medium">
                 🎉 Parabéns! Todos os publicadores já enviaram seus relatórios.
-              </li>
+              </div>
             )}
-          </ul>
+          </div>
 
           <Popover.Arrow className="fill-surface-100" />
         </Popover.Content>

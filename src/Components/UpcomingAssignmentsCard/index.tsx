@@ -10,6 +10,8 @@ import {
     Calendar,
     CalendarDays,
     Clock,
+    DoorClosed,
+    DoorOpen,
     MapPin,
     Mic,
     Monitor,
@@ -46,6 +48,7 @@ export function UpcomingAssignmentsCard({ assignments }: UpcomingAssignmentsCard
             a.role === "Discurso Externo" ||
             a.role === "Oração Inicial" ||
             a.role === "Oração Final" ||
+            a.role === "Dirigente" ||
             a.role === "Conselheiro" ||
             a.role === "Dirigente do Estudo Bíblico" ||
             a.role === "Leitor do Estudo Bíblico" ||
@@ -187,6 +190,11 @@ export function UpcomingAssignmentsCard({ assignments }: UpcomingAssignmentsCard
                 case "ROVING_MIC":
                 case "STAGE_MIC":
                     return "border-l-sky-500";
+                case "OPEN_HALL":
+                case "OPEN_AND_CLOSE_HALL":
+                    return "border-l-emerald-500";
+                case "CLOSE_HALL":
+                    return "border-l-amber-600";
                 default:
                     return "border-l-cyan-600";
             }
@@ -207,6 +215,7 @@ export function UpcomingAssignmentsCard({ assignments }: UpcomingAssignmentsCard
             case "Oração Inicial":
             case "Oração Final":
                 return "border-l-[#2F7682]";
+            case "Dirigente":
             case "Conselheiro":
                 return "border-l-[#D49000]";
             case "Dirigente de Campo":
@@ -249,7 +258,7 @@ export function UpcomingAssignmentsCard({ assignments }: UpcomingAssignmentsCard
             return "text-[#2F7682] dark:text-teal-400";
         }
 
-        if (assignment.role === "Conselheiro") {
+        if (assignment.role === "Dirigente" || assignment.role === "Conselheiro") {
             return "text-[#D49000] dark:text-amber-400";
         }
 
@@ -269,6 +278,11 @@ export function UpcomingAssignmentsCard({ assignments }: UpcomingAssignmentsCard
                 return <Mic size={16} className="text-sky-600 dark:text-sky-400 shrink-0" />;
             case "STAGE_MIC":
                 return <Radio size={16} className="text-sky-600 dark:text-sky-400 shrink-0" />;
+            case "OPEN_HALL":
+            case "OPEN_AND_CLOSE_HALL":
+                return <DoorOpen size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />;
+            case "CLOSE_HALL":
+                return <DoorClosed size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />;
             default:
                 return <Wrench size={16} className="text-cyan-600 dark:text-cyan-400 shrink-0" />;
         }
@@ -495,6 +509,7 @@ export function UpcomingAssignmentsCard({ assignments }: UpcomingAssignmentsCard
                         {(
                             assignment.role === "Oração Inicial" || 
                             assignment.role === "Oração Final" || 
+                            assignment.role === "Dirigente" || 
                             assignment.role === "Conselheiro" || 
                             assignment.role === "Dirigente do Estudo Bíblico" || 
                             assignment.role === "Leitor do Estudo Bíblico" ||
@@ -515,8 +530,8 @@ export function UpcomingAssignmentsCard({ assignments }: UpcomingAssignmentsCard
                                             ? "Dirigente do Estudo Bíblico"
                                             : assignment.role === "Leitor do Estudo Bíblico"
                                             ? "Leitor do Estudo Bíblico"
-                                            : assignment.role === "Conselheiro"
-                                            ? `Conselheiro (${(assignment as any).room || "Sala Auxiliar"})`
+                                            : assignment.role === "Dirigente" || assignment.role === "Conselheiro"
+                                            ? `Dirigente (${(assignment as any).room || "Sala Auxiliar"})`
                                             : assignment.role}
                                     </strong>
 

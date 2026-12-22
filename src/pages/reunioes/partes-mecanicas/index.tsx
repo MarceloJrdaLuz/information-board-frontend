@@ -623,6 +623,9 @@ const WholeWeekDutiesCard: React.FC<WholeWeekDutiesCardProps> = ({
     const media = activeSchedule.assignments.filter((a: any) => a.role === MechanicalRole.MEDIA);
     const rovingMics = activeSchedule.assignments.filter((a: any) => a.role === MechanicalRole.ROVING_MIC);
     const stageMics = activeSchedule.assignments.filter((a: any) => a.role === MechanicalRole.STAGE_MIC);
+    const openHall = activeSchedule.assignments.filter((a: any) => a.role === MechanicalRole.OPEN_HALL);
+    const closeHall = activeSchedule.assignments.filter((a: any) => a.role === MechanicalRole.CLOSE_HALL);
+    const openAndCloseHall = activeSchedule.assignments.filter((a: any) => a.role === MechanicalRole.OPEN_AND_CLOSE_HALL);
 
     const handleSlotUpdated = (assign: IMechanicalAssignment) => {
         onAssignmentUpdated(assign);
@@ -775,6 +778,57 @@ const WholeWeekDutiesCard: React.FC<WholeWeekDutiesCardProps> = ({
                         </div>
                     </div>
                 )}
+
+                {/* Abrir / Fechar o Salão */}
+                {(openHall.length > 0 || closeHall.length > 0 || openAndCloseHall.length > 0) && (
+                    <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-typography-700">
+                            <Users className="h-3.5 w-3.5 text-primary-200" />
+                            <span>Abertura e Fechamento do Salão</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                            {openAndCloseHall.map((assign: IMechanicalAssignment, idx: number) => (
+                                <div key={assign.id}>
+                                    <span className="text-[10px] text-typography-400 font-medium block mb-0.5">
+                                        Abrir e Fechar o Salão {openAndCloseHall.length > 1 ? idx + 1 : ""}
+                                    </span>
+                                    <MechanicalSlotSelector
+                                        assignment={assign}
+                                        scheduleId={activeSchedule.id}
+                                        congregationId={congregationId}
+                                        onAssignmentUpdated={handleSlotUpdated}
+                                    />
+                                </div>
+                            ))}
+                            {openHall.map((assign: IMechanicalAssignment, idx: number) => (
+                                <div key={assign.id}>
+                                    <span className="text-[10px] text-typography-400 font-medium block mb-0.5">
+                                        Abrir o Salão {openHall.length > 1 ? idx + 1 : ""}
+                                    </span>
+                                    <MechanicalSlotSelector
+                                        assignment={assign}
+                                        scheduleId={activeSchedule.id}
+                                        congregationId={congregationId}
+                                        onAssignmentUpdated={handleSlotUpdated}
+                                    />
+                                </div>
+                            ))}
+                            {closeHall.map((assign: IMechanicalAssignment, idx: number) => (
+                                <div key={assign.id}>
+                                    <span className="text-[10px] text-typography-400 font-medium block mb-0.5">
+                                        Fechar o Salão {closeHall.length > 1 ? idx + 1 : ""}
+                                    </span>
+                                    <MechanicalSlotSelector
+                                        assignment={assign}
+                                        scheduleId={activeSchedule.id}
+                                        congregationId={congregationId}
+                                        onAssignmentUpdated={handleSlotUpdated}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );
@@ -804,6 +858,9 @@ const MeetingDutiesCard: React.FC<MeetingDutiesCardProps> = ({
     const media = schedule.assignments.filter((a: any) => a.role === MechanicalRole.MEDIA);
     const rovingMics = schedule.assignments.filter((a: any) => a.role === MechanicalRole.ROVING_MIC);
     const stageMics = schedule.assignments.filter((a: any) => a.role === MechanicalRole.STAGE_MIC);
+    const openHall = schedule.assignments.filter((a: any) => a.role === MechanicalRole.OPEN_HALL);
+    const closeHall = schedule.assignments.filter((a: any) => a.role === MechanicalRole.CLOSE_HALL);
+    const openAndCloseHall = schedule.assignments.filter((a: any) => a.role === MechanicalRole.OPEN_AND_CLOSE_HALL);
 
     const handleSlotUpdated = (assign: IMechanicalAssignment) => {
         onAssignmentUpdated(assign);
@@ -948,6 +1005,57 @@ const MeetingDutiesCard: React.FC<MeetingDutiesCardProps> = ({
                                 <div key={assign.id}>
                                     <span className="text-[10px] text-typography-400 font-medium block mb-0.5">
                                         Pedestal {stageMics.length > 1 ? idx + 1 : ""}
+                                    </span>
+                                    <MechanicalSlotSelector
+                                        assignment={assign}
+                                        scheduleId={schedule.id}
+                                        congregationId={congregationId}
+                                        onAssignmentUpdated={handleSlotUpdated}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {/* Abrir / Fechar o Salão */}
+                {(openHall.length > 0 || closeHall.length > 0 || openAndCloseHall.length > 0) && (
+                    <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-typography-700">
+                            <Users className="h-3.5 w-3.5 text-primary-200" />
+                            <span>Abertura e Fechamento do Salão</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {openAndCloseHall.map((assign: IMechanicalAssignment, idx: number) => (
+                                <div key={assign.id}>
+                                    <span className="text-[10px] text-typography-400 font-medium block mb-0.5">
+                                        Abrir e Fechar o Salão {openAndCloseHall.length > 1 ? idx + 1 : ""}
+                                    </span>
+                                    <MechanicalSlotSelector
+                                        assignment={assign}
+                                        scheduleId={schedule.id}
+                                        congregationId={congregationId}
+                                        onAssignmentUpdated={handleSlotUpdated}
+                                    />
+                                </div>
+                            ))}
+                            {openHall.map((assign: IMechanicalAssignment, idx: number) => (
+                                <div key={assign.id}>
+                                    <span className="text-[10px] text-typography-400 font-medium block mb-0.5">
+                                        Abrir o Salão {openHall.length > 1 ? idx + 1 : ""}
+                                    </span>
+                                    <MechanicalSlotSelector
+                                        assignment={assign}
+                                        scheduleId={schedule.id}
+                                        congregationId={congregationId}
+                                        onAssignmentUpdated={handleSlotUpdated}
+                                    />
+                                </div>
+                            ))}
+                            {closeHall.map((assign: IMechanicalAssignment, idx: number) => (
+                                <div key={assign.id}>
+                                    <span className="text-[10px] text-typography-400 font-medium block mb-0.5">
+                                        Fechar o Salão {closeHall.length > 1 ? idx + 1 : ""}
                                     </span>
                                     <MechanicalSlotSelector
                                         assignment={assign}
