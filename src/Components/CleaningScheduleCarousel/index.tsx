@@ -156,32 +156,34 @@ export default function CleaningScheduleCarousel({ schedule }: Props) {
                                     </div>
 
                                     {/* Membros / Responsáveis */}
-                                    <div className="pt-2 border-t border-surface-300">
-                                        <div className="flex items-center gap-1.5 text-xs font-semibold text-typography-600 mb-2">
-                                            <Users className="w-3.5 h-3.5 text-typography-400" />
-                                            <span>Responsáveis:</span>
+                                    {schedule.showGroupMembers !== false && (
+                                        <div className="pt-2 border-t border-surface-300">
+                                            <div className="flex items-center gap-1.5 text-xs font-semibold text-typography-600 mb-2">
+                                                <Users className="w-3.5 h-3.5 text-typography-400" />
+                                                <span>Responsáveis:</span>
+                                            </div>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {item.group.publishers && item.group.publishers.length > 0 ? (
+                                                    item.group.publishers.map(pub => {
+                                                        const name = pub.nickname?.trim() || pub.fullName?.trim() || pub.displayName?.trim();
+                                                        if (!name) return null;
+                                                        return (
+                                                            <span
+                                                                key={pub.id}
+                                                                className="px-2.5 py-1 rounded-lg text-xs bg-surface-200/70 text-typography-800 border border-surface-300 font-medium"
+                                                            >
+                                                                {name}
+                                                            </span>
+                                                        );
+                                                    })
+                                                ) : (
+                                                    <span className="text-xs text-typography-400 italic">
+                                                        Nenhum membro vinculado
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {item.group.publishers && item.group.publishers.length > 0 ? (
-                                                item.group.publishers.map(pub => {
-                                                    const name = pub.nickname?.trim() || pub.fullName?.trim() || pub.displayName?.trim();
-                                                    if (!name) return null;
-                                                    return (
-                                                        <span
-                                                            key={pub.id}
-                                                            className="px-2.5 py-1 rounded-lg text-xs bg-surface-200/70 text-typography-800 border border-surface-300 font-medium"
-                                                        >
-                                                            {name}
-                                                        </span>
-                                                    );
-                                                })
-                                            ) : (
-                                                <span className="text-xs text-typography-400 italic">
-                                                    Nenhum membro vinculado
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
+                                    )}
                                 </div>
                             </div>
                         );

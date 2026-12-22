@@ -89,6 +89,7 @@ function CleaningSchedulePage() {
     useEffect(() => {
         if (data) {
             setSchedule(data);
+            setPdfShowGroupName(data.showGroupMembers === false);
             if (data?.schedules && data.schedules.length > 0) {
                 // Considera apenas datas a partir de hoje para sugerir o próximo período ao gerar
                 const futureSchedules = data.schedules.filter((s) =>
@@ -397,7 +398,15 @@ function CleaningSchedulePage() {
             </Dialog>
 
             {/* Modal: Configurações de Limpeza */}
-            <Dialog open={isConfigModalOpen} onOpenChange={setIsConfigModalOpen}>
+            <Dialog
+                open={isConfigModalOpen}
+                onOpenChange={(open) => {
+                    setIsConfigModalOpen(open);
+                    if (!open) {
+                        mutate();
+                    }
+                }}
+            >
                 <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2 text-lg">

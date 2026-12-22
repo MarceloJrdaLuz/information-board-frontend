@@ -218,28 +218,30 @@ export default function CleaningScheduleTable({ schedule, onDelete, onScheduleUp
                                     </div>
 
                                     {/* Membros do Grupo */}
-                                    <div className="pt-2 border-t border-surface-300">
-                                        <div className="flex items-center gap-1.5 text-xs font-semibold text-typography-600 mb-2">
-                                            <Users className="w-3.5 h-3.5 text-typography-400" />
-                                            <span>Membros do Grupo:</span>
-                                        </div>
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {item.group.publishers && item.group.publishers.length > 0 ? (
-                                                item.group.publishers.map((pub) => (
-                                                    <span
-                                                        key={pub.id}
-                                                        className="px-2 py-1 rounded-lg text-xs bg-surface-100 text-typography-700 border border-surface-300 font-medium"
-                                                    >
-                                                        {pub.nickname?.trim() || pub.fullName?.trim()}
+                                    {schedule.showGroupMembers !== false && (
+                                        <div className="pt-2 border-t border-surface-300">
+                                            <div className="flex items-center gap-1.5 text-xs font-semibold text-typography-600 mb-2">
+                                                <Users className="w-3.5 h-3.5 text-typography-400" />
+                                                <span>Membros do Grupo:</span>
+                                            </div>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {item.group.publishers && item.group.publishers.length > 0 ? (
+                                                    item.group.publishers.map((pub) => (
+                                                        <span
+                                                            key={pub.id}
+                                                            className="px-2 py-1 rounded-lg text-xs bg-surface-100 text-typography-700 border border-surface-300 font-medium"
+                                                        >
+                                                            {pub.nickname?.trim() || pub.fullName?.trim()}
+                                                        </span>
+                                                    ))
+                                                ) : (
+                                                    <span className="text-xs text-typography-400 italic">
+                                                        Nenhum membro vinculado
                                                     </span>
-                                                ))
-                                            ) : (
-                                                <span className="text-xs text-typography-400 italic">
-                                                    Nenhum membro vinculado
-                                                </span>
-                                            )}
+                                                )}
+                                            </div>
                                         </div>
-                                    </div>
+                                    )}
                                 </div>
                             </div>
 
