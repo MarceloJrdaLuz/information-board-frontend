@@ -28,7 +28,7 @@ export default function FormAddTerritory() {
     useEffect(() => {
         if (territories) {
             const existingNumbers = territories.map(territory => territory.number)
-            const allNumbers = Array.from({ length: 50 }, (_, index) => (index + 1).toString())
+            const allNumbers = Array.from({ length: 100 }, (_, index) => (index + 1).toString())
             const availableNumbers = allNumbers.filter(number => !existingNumbers.includes(Number(number)))
             setAvailableNumbers(availableNumbers)
         }
