@@ -65,7 +65,7 @@ export interface IExpenseForecastData {
 }
 
 export const DEFAULT_EXPENSE_FORECAST: IExpenseForecastData = {
-    title: "Registro de previsão de gastos",
+    title: "Registro de saldo limite",
     congregationName: "",
     congregationNumber: "",
     approvalDate: new Date().toISOString().split("T")[0],
@@ -77,7 +77,7 @@ export const DEFAULT_EXPENSE_FORECAST: IExpenseForecastData = {
         { name: "", role: "Secretário" },
         { name: "", role: "Supte. Serviço" },
     ],
-    documentTitle: "Registro de previsão de gastos",
+    documentTitle: "Registro de saldo limite",
 };
 
 // 3. Autorizados a Fazer Pagamentos

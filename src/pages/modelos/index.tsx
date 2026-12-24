@@ -48,7 +48,7 @@ const DOCUMENT_MODELS = [
     },
     {
         id: "previsao-gastos",
-        title: "Registro de Previsão de Gastos",
+        title: "Registro de Saldo Limite",
         subtitle: "Limite do Saldo Reserva em Conta",
         description:
             "Documento formal do corpo de anciãos fixando o teto máximo de saldo reserva mantido na conta bancária da congregação.",

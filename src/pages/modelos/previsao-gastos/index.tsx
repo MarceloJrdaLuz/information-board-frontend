@@ -91,7 +91,7 @@ function ExpenseForecastPage() {
         setCrumbs([
             { label: "Início", link: "/dashboard" },
             { label: "Modelos", link: "/modelos" },
-            { label: "Previsão de gastos", link: "/modelos/previsao-gastos" }
+            { label: "Saldo limite", link: "/modelos/previsao-gastos" }
         ]);
     }, [setCrumbs, setPageActive]);
 
@@ -161,7 +161,7 @@ function ExpenseForecastPage() {
 
     const handleLoadSample = () => {
         setFormData({
-            title: "Registro de previsão de gastos",
+            title: "Registro de saldo limite",
             congregationName: congregation?.name || "Luís Gomes",
             congregationNumber: congregation?.number ? String(congregation.number) : "12345",
             approvalDate: dayjs().format("YYYY-MM-DD"),
@@ -173,7 +173,7 @@ function ExpenseForecastPage() {
                 { name: "Antônio Marcos Rocha", role: "Secretário" },
                 { name: "José Roberto Lima", role: "Supte. Serviço" },
             ],
-            documentTitle: "Registro de previsão de gastos",
+            documentTitle: "Registro de saldo limite",
         });
         toast.success("Exemplo preenchido com sucesso!");
     };
@@ -190,13 +190,13 @@ function ExpenseForecastPage() {
 
     const fileName = useMemo(() => {
         const dateStr = formData.approvalDate || dayjs().format("YYYY-MM-DD");
-        return `previsao_gastos_${dateStr}.pdf`;
+        return `saldo_limite_${dateStr}.pdf`;
     }, [formData.approvalDate]);
 
     return (
         <ContentDashboard>
             <div className="flex flex-col gap-4 p-4 sm:p-6 max-w-[1600px] mx-auto w-full">
-                <BreadCrumbs crumbs={crumbs} pageActive="Previsão de gastos" />
+                <BreadCrumbs crumbs={crumbs} pageActive="Saldo limite" />
 
                 {/* Banner de Cabeçalho */}
                 <div className="bg-surface-100 border border-surface-300 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -207,7 +207,7 @@ function ExpenseForecastPage() {
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
                                 <h1 className="text-lg sm:text-xl font-bold text-typography-900">
-                                    Registro de Previsão de Gastos (Saldo Reserva)
+                                    Registro de Saldo Limite (Saldo Reserva)
                                 </h1>
                                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                                     <HardDrive className="w-3 h-3" />
@@ -617,7 +617,7 @@ function ExpenseForecastPage() {
                             <div className="bg-surface-200/50 border border-surface-300 rounded-2xl overflow-hidden shadow-inner min-h-[850px] flex flex-col">
                                 <UniversalPdfViewer
                                     document={<ExpenseForecastPdf data={debouncedData} />}
-                                    title="Previsão de Gastos da Congregação"
+                                    title="Saldo Limite da Congregação"
                                     fileName={fileName}
                                     onSwitchToA4={() => setPreviewMode("sheets")}
                                     minHeight="850px"

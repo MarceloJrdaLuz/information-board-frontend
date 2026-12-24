@@ -649,7 +649,7 @@ export default function Layout(props: LayoutProps) {
                                 />
                                 <NavBar.Options
                                     isSubItem
-                                    title="Previsão de gastos"
+                                    title="Saldo limite"
                                     onClick={() => {
                                         { !isDesktop && setIsMenuOpen(false) }
                                         Router.push('/modelos/previsao-gastos')
