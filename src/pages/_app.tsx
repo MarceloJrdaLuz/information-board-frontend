@@ -12,6 +12,7 @@ import Head from 'next/head'
 import { ReactElement, ReactNode, useEffect } from 'react'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
+import { SWRConfig } from 'swr'
 import { saveThemeToIndexedDB } from '@/utils/themeStorage'
 import dayjs from 'dayjs'
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore'
@@ -165,25 +166,32 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
         <meta key="ms-tile" name="msapplication-TileColor" content={currentThemeColor} />
       </Head>
 
-      <AuthProvider>
-        <CongregationProvider>
-          <DocumentsProvider>
-            <ToastContainer
-              position="top-right"
-              autoClose={3000}
-              hideProgressBar={false}
-              closeOnClick
-              pauseOnHover
-              draggable
-              className="toast-root"
-              toastClassName="toast-item"
-              bodyClassName="toast-body"
-              progressClassName="toast-progress"
-            />
-            {getLayout(<Component {...pageProps} />)}
-          </DocumentsProvider>
-        </CongregationProvider>
-      </AuthProvider>
+      <SWRConfig
+        value={{
+          revalidateOnFocus: false,
+          dedupingInterval: 30000,
+        }}
+      >
+        <AuthProvider>
+          <CongregationProvider>
+            <DocumentsProvider>
+              <ToastContainer
+                position="top-right"
+                autoClose={3000}
+                hideProgressBar={false}
+                closeOnClick
+                pauseOnHover
+                draggable
+                className="toast-root"
+                toastClassName="toast-item"
+                bodyClassName="toast-body"
+                progressClassName="toast-progress"
+              />
+              {getLayout(<Component {...pageProps} />)}
+            </DocumentsProvider>
+          </CongregationProvider>
+        </AuthProvider>
+      </SWRConfig>
     </>
   )
 }
