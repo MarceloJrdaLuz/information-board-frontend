@@ -121,9 +121,9 @@ export default function ExpenseForecastPdf({ data }: Props) {
     );
 
     return (
-        <Document title={data.documentTitle || "Registro de Previsão de Gastos"}>
+        <Document title={data.documentTitle || "Registro de Saldo Limite"}>
             <Page size="A4" style={styles.page}>
-                <Text style={styles.title}>{data.title || "Registro de previsão de gastos"}</Text>
+                <Text style={styles.title}>{data.title || "Registro de saldo limite"}</Text>
 
                 <Text style={styles.congregationHeader}>
                     O corpo de anciãos da congregação{" "}
