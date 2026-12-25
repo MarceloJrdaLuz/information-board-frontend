@@ -2,7 +2,7 @@ import { MidweekMinistryIcon } from "@/Components/Icons/MidweekIcons";
 import { Button } from "@/Components/ui/button";
 import { IMidweekMeetingPart, IMidweekSchedule, MidweekPartType, MidweekRoom } from "@/types/midweek";
 import { getLessonDetails } from "@/utils/midweekLessons";
-import { Check, Clock, Copy, Layers, Pencil, Plus, Trash2, UserCheck, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Clock, Copy, Layers, Pencil, Plus, Trash2, UserCheck, X } from "lucide-react";
 import React, { useState } from "react";
 import { MidweekPublisherSelect } from "./MidweekPublisherSelect";
 
@@ -33,6 +33,7 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
 
     const [editingTitlePartId, setEditingTitlePartId] = useState<string | null>(null);
     const [editingTitleValue, setEditingTitleValue] = useState<string>("");
+    const [reordering, setReordering] = useState(false);
 
     const getRawTitle = (title: string) => {
         return title.replace(/^\d+\.\s*/, "").trim();
@@ -53,11 +54,31 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
 
     const filteredParts = parts
         .filter(p => p.room === activeRoom)
-        .sort((a, b) => {
-            if (a.partType === MidweekPartType.WHAT_WOULD_YOU_SAY && b.partType !== MidweekPartType.WHAT_WOULD_YOU_SAY) return 1;
-            if (b.partType === MidweekPartType.WHAT_WOULD_YOU_SAY && a.partType !== MidweekPartType.WHAT_WOULD_YOU_SAY) return -1;
-            return (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
-        });
+        .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+
+    const handleMovePart = async (index: number, direction: -1 | 1) => {
+        const targetIndex = index + direction;
+        if (targetIndex < 0 || targetIndex >= filteredParts.length || reordering) return;
+
+        setReordering(true);
+        try {
+            const reordered = [...filteredParts];
+            const [moved] = reordered.splice(index, 1);
+            reordered.splice(targetIndex, 0, moved);
+
+            const baseOrder = Math.min(...filteredParts.map((p, idx) => p.orderIndex ?? idx + 4));
+            const updates: Promise<void>[] = [];
+            reordered.forEach((p, idx) => {
+                const nextOrder = baseOrder + idx;
+                if (p.orderIndex !== nextOrder) {
+                    updates.push(onUpdatePart(p.id, { orderIndex: nextOrder }));
+                }
+            });
+            await Promise.all(updates);
+        } finally {
+            setReordering(false);
+        }
+    };
 
     const hasAuxRoom1 = parts.some(p => p.room === MidweekRoom.AUXILIARY_1);
     const hasAuxRoom2 = parts.some(p => p.room === MidweekRoom.AUXILIARY_2);
@@ -225,7 +246,8 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
             <div className="divide-y divide-surface-300 p-2">
                 {filteredParts.map((part, index) => {
                     const partNum = startPartNumber + index;
-                    const isTalk = part.partType === MidweekPartType.STUDENT_TALK || part.partType === MidweekPartType.EXPLAIN_BELIEFS;
+                    const isMinistryTalk = part.partType === MidweekPartType.TALK;
+                    const isTalk = part.partType === MidweekPartType.STUDENT_TALK || part.partType === MidweekPartType.EXPLAIN_BELIEFS || isMinistryTalk;
                     const isWWYS = part.partType === MidweekPartType.WHAT_WOULD_YOU_SAY;
                     const isCustom = part.partType === MidweekPartType.CUSTOM;
                     const isEditingTime = editingTimePartId === part.id;
@@ -290,6 +312,29 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
                                         <span className="text-[11px] font-medium text-typography-700 bg-surface-200 px-1.5 py-0.5 rounded">
                                             Personalizada
                                         </span>
+                                    )}
+
+                                    {filteredParts.length > 1 && (
+                                        <div className="inline-flex items-center gap-0.5 ml-auto sm:ml-1">
+                                            <button
+                                                type="button"
+                                                disabled={index === 0 || reordering}
+                                                onClick={() => handleMovePart(index, -1)}
+                                                title="Mover parte para cima"
+                                                className="p-1 rounded border border-surface-300 bg-surface-100 text-typography-600 hover:bg-amber-50 hover:text-amber-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                            >
+                                                <ArrowUp className="h-3 w-3" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={index === filteredParts.length - 1 || reordering}
+                                                onClick={() => handleMovePart(index, 1)}
+                                                title="Mover parte para baixo"
+                                                className="p-1 rounded border border-surface-300 bg-surface-100 text-typography-600 hover:bg-amber-50 hover:text-amber-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                            >
+                                                <ArrowDown className="h-3 w-3" />
+                                            </button>
+                                        </div>
                                     )}
                                 </div>
 
@@ -364,7 +409,7 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
                                 {/* Titular */}
                                 <div className="flex-1">
                                     <span className="text-[10px] text-typography-500 font-semibold block mb-1 uppercase tracking-wider">
-                                        {isWWYS ? "Orador (Consideração)" : isTalk ? "Orador (Estudante)" : "Titular (Estudante)"}
+                                        {isWWYS ? "Orador (Consideração)" : isMinistryTalk ? "Orador (Discurso)" : isTalk ? "Orador (Estudante)" : "Titular (Estudante)"}
                                     </span>
                                     <MidweekPublisherSelect
                                         partId={part.id}

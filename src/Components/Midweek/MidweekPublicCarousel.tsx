@@ -253,13 +253,7 @@ export default function MidweekPublicCarousel({ schedules, mechanicalSchedules }
                 );
 
                 // 2. Separação do Ministério por salas
-                const sortMinistryParts = (a: any, b: any) => {
-                    const isWWYSA = a.partType === "WHAT_WOULD_YOU_SAY" || a.title?.toLowerCase().includes("o que você diria");
-                    const isWWYSB = b.partType === "WHAT_WOULD_YOU_SAY" || b.title?.toLowerCase().includes("o que você diria");
-                    if (isWWYSA && !isWWYSB) return 1;
-                    if (isWWYSB && !isWWYSA) return -1;
-                    return (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
-                };
+                const sortMinistryParts = (a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
 
                 const ministryParts = (week.parts || []).filter(p => p.section === "MINISTRY");
                 const mainMinistry = ministryParts.filter(p => p.room === "MAIN").sort(sortMinistryParts);

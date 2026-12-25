@@ -580,11 +580,7 @@ const MidweekModel1Document: React.FC<{
                         p => p.section === MidweekSection.TREASURES && p.partType === MidweekPartType.BIBLE_READING && p.room === MidweekRoom.AUXILIARY_1 && p.isActive
                     );
 
-                    const sortMinistryParts = (a: any, b: any) => {
-                        if (a.partType === MidweekPartType.WHAT_WOULD_YOU_SAY && b.partType !== MidweekPartType.WHAT_WOULD_YOU_SAY) return 1;
-                        if (b.partType === MidweekPartType.WHAT_WOULD_YOU_SAY && a.partType !== MidweekPartType.WHAT_WOULD_YOU_SAY) return -1;
-                        return (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
-                    };
+                    const sortMinistryParts = (a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
 
                     const ministryMainParts = schedule.parts
                         ?.filter(p => p.section === MidweekSection.MINISTRY && p.isActive && p.room === MidweekRoom.MAIN)
@@ -958,11 +954,7 @@ const MidweekModel2Document: React.FC<{
                         p => p.section === MidweekSection.TREASURES && p.partType === MidweekPartType.BIBLE_READING && p.room === MidweekRoom.AUXILIARY_1 && p.isActive
                     );
 
-                    const sortMinistryParts2 = (a: any, b: any) => {
-                        if (a.partType === MidweekPartType.WHAT_WOULD_YOU_SAY && b.partType !== MidweekPartType.WHAT_WOULD_YOU_SAY) return 1;
-                        if (b.partType === MidweekPartType.WHAT_WOULD_YOU_SAY && a.partType !== MidweekPartType.WHAT_WOULD_YOU_SAY) return -1;
-                        return (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
-                    };
+                    const sortMinistryParts2 = (a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
 
                     const ministryMainParts = schedule.parts
                         ?.filter(p => p.section === MidweekSection.MINISTRY && p.isActive && p.room === MidweekRoom.MAIN)
