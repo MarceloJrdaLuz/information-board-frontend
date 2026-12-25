@@ -225,7 +225,8 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
             <div className="divide-y divide-surface-300 p-2">
                 {filteredParts.map((part, index) => {
                     const partNum = startPartNumber + index;
-                    const isTalk = part.partType === MidweekPartType.STUDENT_TALK || part.partType === MidweekPartType.EXPLAIN_BELIEFS;
+                    const isMinistryTalk = part.partType === MidweekPartType.TALK;
+                    const isTalk = part.partType === MidweekPartType.STUDENT_TALK || part.partType === MidweekPartType.EXPLAIN_BELIEFS || isMinistryTalk;
                     const isWWYS = part.partType === MidweekPartType.WHAT_WOULD_YOU_SAY;
                     const isCustom = part.partType === MidweekPartType.CUSTOM;
                     const isEditingTime = editingTimePartId === part.id;
@@ -364,7 +365,7 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
                                 {/* Titular */}
                                 <div className="flex-1">
                                     <span className="text-[10px] text-typography-500 font-semibold block mb-1 uppercase tracking-wider">
-                                        {isWWYS ? "Orador (Consideração)" : isTalk ? "Orador (Estudante)" : "Titular (Estudante)"}
+                                        {isWWYS ? "Orador (Consideração)" : isMinistryTalk ? "Orador (Discurso)" : isTalk ? "Orador (Estudante)" : "Titular (Estudante)"}
                                     </span>
                                     <MidweekPublisherSelect
                                         partId={part.id}
