@@ -72,6 +72,24 @@ export function getWeekendDaysForCongregation(
   return dates
 }
 
+export function isScheduleDateMatchingMeetingDay(
+  date: string | Date,
+  congregation: Partial<ICongregation> | null | undefined
+): boolean {
+  if (!congregation) return true
+  const d = dayjs(date)
+  const resolved = resolveMeetingConfigForDate(congregation, d.endOf("isoWeek"))
+  const day = resolved.dayMeetingPublic as DayMeetingPublic | undefined
+  if (!day) return true
+  const isoDayMap: Record<DayMeetingPublic, number> = {
+    "Sexta-feira": 5,
+    "Sábado": 6,
+    "Domingo": 7,
+  }
+  const targetIsoDay = isoDayMap[day]
+  return targetIsoDay ? d.isoWeekday() === targetIsoDay : true
+}
+
 export function getWeekendRange(localMeetingDate: Date): { friday: Dayjs; saturday: Dayjs; sunday: Dayjs } {
   const base = dayjs(localMeetingDate)
 
