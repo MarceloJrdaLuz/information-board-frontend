@@ -31,7 +31,7 @@ import { useAuthorizedFetch } from "@/hooks/useFetch"
 import { IExternalTalk } from "@/types/externalTalks"
 import { ICongregation } from "@/types/types"
 import { IRecordWeekendSchedule, IWeekendSchedule, IWeekendScheduleFormData, IWeekendScheduleWithExternalTalks } from "@/types/weekendSchedule"
-import { getWeekendDaysForCongregation, getWeekendRange } from "@/utils/dateUtil"
+import { getWeekendDaysForCongregation, getWeekendRange, isScheduleDateMatchingMeetingDay } from "@/utils/dateUtil"
 import { withProtectedLayout } from "@/utils/withProtectedLayout"
 import { BlobProvider, Document, PDFViewer } from "@react-pdf/renderer"
 import dayjs from "dayjs"
@@ -339,15 +339,16 @@ function WeekendSchedulePage() {
         }
     }
 
-    // Filtra para gerar PDF considerando datas do usuário ou o fim de semana
+    // Filtra para gerar PDF considerando datas do usuário ou o fim de semana e o dia vigente da reunião
     const filteredSchedules = useMemo(() => {
         return weekendScheduleWithExternalTalks.filter(s => {
             const schedDate = new Date(s.date).getTime()
             const startFilter = effectiveStart ? new Date(effectiveStart).getTime() : 0
             const endFilter = effectiveEnd ? new Date(effectiveEnd).getTime() : Infinity
-            return schedDate >= startFilter && schedDate <= endFilter
+            if (schedDate < startFilter || schedDate > endFilter) return false
+            return isScheduleDateMatchingMeetingDay(s.date, congregation)
         })
-    }, [weekendScheduleWithExternalTalks, effectiveStart, effectiveEnd])
+    }, [weekendScheduleWithExternalTalks, effectiveStart, effectiveEnd, congregation])
 
     const PdfLinkComponent = () => (
         <BlobProvider
