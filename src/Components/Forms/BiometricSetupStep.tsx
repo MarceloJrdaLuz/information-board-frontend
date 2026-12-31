@@ -40,7 +40,15 @@ export default function BiometricSetupStep({ title, onComplete }: BiometricSetup
                 toast.info("Cadastro cancelado. Você pode tentar novamente ou pular esta etapa.");
                 return;
             }
-            toast.error(error?.response?.data?.message || "Não foi possível cadastrar a chave de acesso.");
+            if (error?.name === "InvalidStateError") {
+                if (typeof window !== "undefined") {
+                    localStorage.setItem("device_passkey_registered", "1");
+                }
+                toast.info("Este dispositivo já possui uma chave de acesso cadastrada!");
+                onComplete();
+                return;
+            }
+            toast.error(error?.response?.data?.message || error?.message || "Não foi possível cadastrar a chave de acesso.");
         } finally {
             setIsRegistering(false);
         }
@@ -63,12 +71,12 @@ export default function BiometricSetupStep({ title, onComplete }: BiometricSetup
                     type="button"
                     disabled={isRegistering}
                     onClick={handleRegisterPasskey}
-                    className="w-full h-12 rounded-xl bg-primary-200 text-surface-100 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-primary-200/90 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full min-h-12 py-3 px-4 rounded-xl bg-primary-200 text-surface-100 font-semibold text-sm leading-snug flex items-center justify-center gap-2.5 hover:bg-primary-200/90 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                     {isRegistering ? (
-                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <Loader2 className="w-5 h-5 shrink-0 animate-spin" />
                     ) : (
-                        <Fingerprint className="w-5 h-5" />
+                        <Fingerprint className="w-5 h-5 shrink-0" />
                     )}
                     <span>{isRegistering ? "Cadastrando..." : "Cadastrar Digital / Chave de Acesso"}</span>
                 </button>
@@ -77,7 +85,7 @@ export default function BiometricSetupStep({ title, onComplete }: BiometricSetup
                     type="button"
                     disabled={isRegistering}
                     onClick={onComplete}
-                    className="w-full h-11 rounded-xl border border-surface-300 text-typography-600 font-medium text-sm hover:bg-surface-200/60 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full min-h-11 py-2.5 px-4 rounded-xl border border-surface-300 text-typography-600 font-medium text-sm leading-snug hover:bg-surface-200/60 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                     Pular e acessar o sistema
                 </button>
