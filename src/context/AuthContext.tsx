@@ -13,14 +13,14 @@ import { startAuthentication, startRegistration } from "@simplewebauthn/browser"
 type AuthContextTypes = {
     authenticated: boolean
     user: UserTypes | null
-    login: (email: string, password: string) => Promise<any>
-    loginWithPasskey: (email?: string) => Promise<any>
+    login: (email: string, password: string) => Promise<ResponseAuth>
+    loginWithPasskey: (email?: string) => Promise<ResponseAuth>
     registerPasskey: (nickname?: string) => Promise<any>
     listPasskeys: () => Promise<any[]>
     deletePasskey: (id: string) => Promise<any>
     roleContains: (role: string) => boolean | undefined
     logout: () => void
-    signUp: (email: string, password: string, fullName: string) => Promise<any>,
+    signUp: (email: string, password: string, fullName: string, options?: { skipRedirect?: boolean }) => Promise<ResponseAuth>,
     resetPassword: (email: string | undefined, token: string | undefined, newPassword: string) => Promise<any>
     forgotMyPassword: (email: string) => Promise<any>
     loading: boolean
@@ -98,10 +98,12 @@ function AuthProvider(props: AuthContextProviderProps) {
 
     async function login(email: string, password: string) {
         setLoading(true)
-        await api.post<ResponseAuth>("/login", {
-            email,
-            password
-        }).then(res => {
+        try {
+            const res = await api.post<ResponseAuth>("/login", {
+                email,
+                password
+            })
+
             const user = {
                 id: res.data.user.id,
                 email: res.data.user.email,
@@ -122,15 +124,17 @@ function AuthProvider(props: AuthContextProviderProps) {
             api.defaults.headers['Authorization'] = `Bearer ${token.replace(/"/g, '')}`
 
             setUser(user)
-
-        }).catch(res => {
+            setLoading(false)
+            return res.data
+        } catch (res: any) {
             setLoading(false)
             delete api.defaults.headers['Authorization']
-            const { response: { data: { message } } } = res
+            const message = res?.response?.data?.message
             if (message === 'Credentials invalid!') {
                 handleSubmitError(messageErrorsSubmit.credentialsInvalid)
             }
-        })
+            throw res
+        }
     }
 
     async function loginWithPasskey(email?: string) {
@@ -163,6 +167,9 @@ function AuthProvider(props: AuthContextProviderProps) {
             })
 
             api.defaults.headers['Authorization'] = `Bearer ${token.replace(/"/g, '')}`
+            if (typeof window !== "undefined") {
+                localStorage.setItem("device_passkey_registered", "1")
+            }
             setUser(loggedUser)
             return res.data
         } catch (err: any) {
@@ -200,12 +207,14 @@ function AuthProvider(props: AuthContextProviderProps) {
         Router.push('/login')
     }
 
-    async function signUp(email: string, password: string, fullName: string) {
-        await api.post<ResponseAuth>('/user', {
-            email,
-            password,
-            fullName
-        }).then(res => {
+    async function signUp(email: string, password: string, fullName: string, options?: { skipRedirect?: boolean }) {
+        try {
+            const res = await api.post<ResponseAuth>('/user', {
+                email,
+                password,
+                fullName
+            })
+
             const user = {
                 id: res.data.user.id,
                 email: res.data.user.email,
@@ -228,13 +237,18 @@ function AuthProvider(props: AuthContextProviderProps) {
 
                 setUser(user)
 
-                handleSubmitSuccess(messageSuccessSubmit.registerCreate, '/dashboard')
+                if (!options?.skipRedirect) {
+                    handleSubmitSuccess(messageSuccessSubmit.registerCreate, '/dashboard')
+                }
             }
-        }).catch(res => {
-            if (res.response.data.message.includes('already exists')) {
+
+            return res.data
+        } catch (res: any) {
+            if (res?.response?.data?.message?.includes('already exists')) {
                 handleSubmitError(messageErrorsSubmit.emailAlreadyExists, "/login")
             }
-        })
+            throw res
+        }
     }
 
     async function resetPassword(email: string | undefined, token: string | undefined, newPassword: string) {

@@ -13,12 +13,15 @@ import { useAtomValue } from 'jotai'
 import { buttonDisabled, errorFormSend, successFormSend } from '@/atoms/atom'
 import { passwordValidate } from '@/utils/validatePassword'
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
+import { useRouter } from 'next/router'
 import { useState } from 'react'
+import BiometricSetupStep from '../BiometricSetupStep'
 
 
 export default function FormRegister() {
 
     const { signUp } = useAuthContext()
+    const router = useRouter()
 
     const dataSuccess = useAtomValue(successFormSend)
     const dataError = useAtomValue(errorFormSend)
@@ -26,6 +29,8 @@ export default function FormRegister() {
 
     const [passwordVisible, setPasswordVisible] = useState(false)
     const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false)
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [step, setStep] = useState<"form" | "biometric-setup">("form")
 
     const esquemaValidacao = yup.object({
         email: yup.string().email().required(),
@@ -42,14 +47,24 @@ export default function FormRegister() {
         }, resolver: yupResolver(esquemaValidacao)
     })
 
-    function onSubmit(data: FormValues) {
-        toast.promise(signUp(data.email, data.password, data.fullName), {
-            pending: 'Autenticando...',
-        }).then(() => {
-            
-        }).catch(err => {
+    async function onSubmit(data: FormValues) {
+        if (isSubmitting) return
+        const supportsWebAuthn = typeof window !== "undefined" && "PublicKeyCredential" in window
+        try {
+            setIsSubmitting(true)
+            await toast.promise(
+                signUp(data.email, data.password, data.fullName, { skipRedirect: supportsWebAuthn }),
+                { pending: 'Autenticando...' }
+            )
+
+            if (supportsWebAuthn) {
+                setStep("biometric-setup")
+            }
+        } catch (err) {
             console.log(err)
-        })
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     function onError(error: any) {
@@ -58,6 +73,14 @@ export default function FormRegister() {
 
     return (
         <>
+            {step === "biometric-setup" ? (
+                <FormStyle onSubmit={() => {}}>
+                    <BiometricSetupStep
+                        title="Conta criada! Cadastre sua digital ou chave de acesso"
+                        onComplete={() => router.push('/dashboard')}
+                    />
+                </FormStyle>
+            ) : (
             <FormStyle onSubmit={handleSubmit(onSubmit, onError)}>
                 <div className="w-full flex flex-col">
                     <div className="form-title-modern">Cadastro</div>
@@ -94,10 +117,11 @@ export default function FormRegister() {
                     </Input>
                     {errors?.confirmPassword?.type && <InputError type={errors.confirmPassword.type} field='confirmPassword' />}
                     <div className="flex justify-center items-center w-full mt-6">
-                        <Button className="w-full" error={dataError} success={dataSuccess} disabled={disabled} type='submit' >Criar conta</Button>
+                        <Button className="w-full" error={dataError} success={dataSuccess} disabled={disabled || isSubmitting} type='submit' >Criar conta</Button>
                     </div>
                 </div>
             </FormStyle>
+            )}
         </>
     )
 }
