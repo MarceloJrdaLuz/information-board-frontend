@@ -15,6 +15,7 @@ import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
+import BiometricSetupStep from '../BiometricSetupStep'
 import FormStyle from '../FormStyle'
 import { FormValues } from './type'
 
@@ -30,6 +31,8 @@ export default function FormLogin() {
 
     const [passwordVisible, setPasswordVisible] = useState(false)
     const [isPasskeyLoading, setIsPasskeyLoading] = useState(false)
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [step, setStep] = useState<"form" | "biometric-setup">("form")
     const [supportsPasskey, setSupportsPasskey] = useState(true)
 
     useEffect(() => {
@@ -50,35 +53,47 @@ export default function FormLogin() {
         }, resolver: yupResolver(esquemaValidacao)
     })
 
+    function redirectToApp() {
+        if (router.query.callbackUrl) {
+            router.push(router.query.callbackUrl as string)
+        } else {
+            router.push("/dashboard")
+        }
+    }
+
     async function onSubmit(data: FormValues) {
+        if (isSubmitting) return
         try {
-            await toast.promise(login(data.email, data.password), {
+            setIsSubmitting(true)
+            const response = await toast.promise(login(data.email, data.password), {
                 pending: "Autenticando..."
             })
 
-            // se tiver callbackUrl, redireciona pra lá
-            if (router.query.callbackUrl) {
-                router.push(router.query.callbackUrl as string)
-            } else {
-                router.push("/dashboard") // padrão
+            const supportsWebAuthn = typeof window !== "undefined" && "PublicKeyCredential" in window
+            const deviceRegistered = typeof window !== "undefined" && localStorage.getItem("device_passkey_registered") === "1"
+
+            if (supportsWebAuthn && (!response?.hasPasskey || !deviceRegistered)) {
+                setStep("biometric-setup")
+                return
             }
+
+            redirectToApp()
         } catch {
             toast.error("Erro ao autenticar")
+        } finally {
+            setIsSubmitting(false)
         }
     }
 
     async function handlePasskeyLogin() {
+        if (isPasskeyLoading) return
         try {
             setIsPasskeyLoading(true)
             const currentEmail = getValues("email")?.trim()
             await loginWithPasskey(currentEmail || undefined)
             toast.success("Autenticado com sucesso!")
 
-            if (router.query.callbackUrl) {
-                router.push(router.query.callbackUrl as string)
-            } else {
-                router.push("/dashboard")
-            }
+            redirectToApp()
         } catch (error: any) {
             console.error("Erro no login com chave de acesso:", error)
             if (error?.name === "NotAllowedError") {
@@ -97,7 +112,14 @@ export default function FormLogin() {
 
     return (
         <>
-            {!loading ? (
+            {step === "biometric-setup" ? (
+                <FormStyle onSubmit={() => {}}>
+                    <BiometricSetupStep
+                        title="Ative o acesso com digital / chave de acesso"
+                        onComplete={redirectToApp}
+                    />
+                </FormStyle>
+            ) : !loading ? (
                 <FormStyle onSubmit={handleSubmit(onSubmit, onError)}>
                     <div className="w-full flex flex-col">
                         <div className="form-title-modern">Login</div>
@@ -118,7 +140,7 @@ export default function FormLogin() {
                         {errors?.password?.type && <InputError type={errors.password.type} field='password' />}
 
                         <div className="flex justify-center items-center w-full mt-6">
-                            <Button className="w-full text-typography-200" error={dataError} success={dataSuccess} disabled={disabled} type='submit'>Entrar</Button>
+                            <Button className="w-full text-typography-200" error={dataError} success={dataSuccess} disabled={disabled || isSubmitting || isPasskeyLoading} type='submit'>Entrar</Button>
                         </div>
 
                         {supportsPasskey && (

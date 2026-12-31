@@ -1,4 +1,6 @@
 export interface ResponseAuth {
+    ok?: boolean
+    hasPasskey?: boolean
     user: {
         id: string
         email: string
