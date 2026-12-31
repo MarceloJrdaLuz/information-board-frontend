@@ -7,6 +7,7 @@ import {
     DialogHeader,
     DialogTitle
 } from "@/Components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/Components/ui/select";
 import { api } from "@/services/api";
 import { IMechanicalConfig, IMechanicalMonthResponse, IMechanicalWeek } from "@/types/mechanical";
 import { BlobProvider } from "@react-pdf/renderer";
@@ -42,6 +43,7 @@ export const MechanicalPdfExportModal: React.FC<MechanicalPdfExportModalProps> =
     config
 }) => {
     const [monthsCount, setMonthsCount] = useState<number>(3);
+    const [pdfScale, setPdfScale] = useState<number>(1);
     const [loadingData, setLoadingData] = useState<boolean>(false);
     const [weeks, setWeeks] = useState<IMechanicalWeek[]>([]);
     const [monthFormatted, setMonthFormatted] = useState<string>("");
@@ -152,6 +154,27 @@ export const MechanicalPdfExportModal: React.FC<MechanicalPdfExportModalProps> =
                         </div>
                     </div>
 
+                    {/* Escala do Documento */}
+                    <div className="space-y-1.5">
+                        <label className="text-xs font-semibold text-typography-700 uppercase tracking-wider block">
+                            Escala do Documento
+                        </label>
+                        <Select
+                            value={pdfScale.toString()}
+                            onValueChange={v => setPdfScale(Number(v))}
+                        >
+                            <SelectTrigger className="rounded-lg border-surface-300 bg-surface-100">
+                                <SelectValue placeholder="Escala do PDF" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-lg">
+                                <SelectItem value="1">100% (Padrão)</SelectItem>
+                                <SelectItem value="0.9">90% (Mais compacto)</SelectItem>
+                                <SelectItem value="0.8">80%</SelectItem>
+                                <SelectItem value="0.7">70%</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
                     {/* Resumo do Período */}
                     <div className="p-3 rounded-lg bg-surface-200 border border-surface-300 text-xs space-y-1">
                         <div className="flex items-center gap-1.5 font-medium text-typography-700">
@@ -184,6 +207,7 @@ export const MechanicalPdfExportModal: React.FC<MechanicalPdfExportModalProps> =
                                     monthFormatted={monthFormatted}
                                     combineSoundAndMedia={config?.combineSoundAndMedia}
                                     config={config}
+                                    scale={pdfScale}
                                 />
                             }
                         >

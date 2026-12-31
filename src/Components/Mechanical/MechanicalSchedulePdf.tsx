@@ -24,81 +24,81 @@ try {
     // Ignora se já estiver registrada
 }
 
-const styles = StyleSheet.create({
+const createStyles = (scale: number) => StyleSheet.create({
     page: {
-        paddingTop: 22,
-        paddingBottom: 22,
-        paddingHorizontal: 20,
-        fontSize: 10,
+        paddingTop: 22 * scale,
+        paddingBottom: 22 * scale,
+        paddingHorizontal: 20 * scale,
+        fontSize: 10 * scale,
         color: "#2a2b2b",
         fontFamily: "Crimson Pro",
     },
     header: {
-        fontSize: 18,
+        fontSize: 18 * scale,
         textAlign: "center",
-        marginBottom: 3,
+        marginBottom: 3 * scale,
         fontWeight: "bold",
         color: "#28456C",
         textTransform: "uppercase",
-        letterSpacing: 0.8,
+        letterSpacing: 0.8 * scale,
     },
     congregationName: {
-        fontSize: 11,
+        fontSize: 11 * scale,
         textAlign: "center",
-        marginBottom: 10,
+        marginBottom: 10 * scale,
         color: "#3F4C59",
     },
     tableContainer: {
-        borderWidth: 1,
+        borderWidth: 1 * scale,
         borderColor: "#9CC2E5",
-        borderRadius: 2,
+        borderRadius: 2 * scale,
         overflow: "hidden",
     },
     tableHeader: {
         flexDirection: "row",
         backgroundColor: "#28456C",
         color: "#FFFFFF",
-        paddingVertical: 6,
+        paddingVertical: 6 * scale,
         alignItems: "center",
     },
     headerCell: {
         color: "#FFFFFF",
         fontWeight: "bold",
-        fontSize: 10.5,
+        fontSize: 10.5 * scale,
         textAlign: "center",
         textTransform: "uppercase",
-        letterSpacing: 0.3,
-        borderRightWidth: 1,
+        letterSpacing: 0.3 * scale,
+        borderRightWidth: 1 * scale,
         borderRightColor: "#FFFFFF",
-        paddingHorizontal: 3,
+        paddingHorizontal: 3 * scale,
     },
     headerCellLast: {
         color: "#FFFFFF",
         fontWeight: "bold",
-        fontSize: 10.5,
+        fontSize: 10.5 * scale,
         textAlign: "center",
         textTransform: "uppercase",
-        letterSpacing: 0.3,
-        paddingHorizontal: 3,
+        letterSpacing: 0.3 * scale,
+        paddingHorizontal: 3 * scale,
     },
     weekHeaderRow: {
         backgroundColor: "#DEEAF6",
-        paddingVertical: 4,
-        paddingHorizontal: 6,
-        borderBottomWidth: 1,
+        paddingVertical: 4 * scale,
+        paddingHorizontal: 6 * scale,
+        borderBottomWidth: 1 * scale,
         borderBottomColor: "#9CC2E5",
     },
     weekHeaderText: {
-        fontSize: 10.5,
+        fontSize: 10.5 * scale,
         fontWeight: "bold",
         color: "#28456C",
         textTransform: "uppercase",
     },
     row: {
         flexDirection: "row",
-        borderBottomWidth: 1,
+        borderBottomWidth: 1 * scale,
         borderColor: "#9CC2E5",
-        minHeight: 32,
+        minHeight: 32 * scale,
         alignItems: "stretch",
     },
     rowEven: {
@@ -106,67 +106,67 @@ const styles = StyleSheet.create({
     },
     cell: {
         justifyContent: "center",
-        paddingVertical: 5.5,
-        paddingHorizontal: 5,
-        borderRightWidth: 1,
+        paddingVertical: 5.5 * scale,
+        paddingHorizontal: 5 * scale,
+        borderRightWidth: 1 * scale,
         borderRightColor: "#9CC2E5",
     },
     cellLast: {
         justifyContent: "center",
-        paddingVertical: 5.5,
-        paddingHorizontal: 5,
+        paddingVertical: 5.5 * scale,
+        paddingHorizontal: 5 * scale,
     },
     dateCell: {
         justifyContent: "center",
         alignItems: "center",
-        paddingVertical: 5.5,
-        paddingHorizontal: 4,
-        borderRightWidth: 1,
+        paddingVertical: 5.5 * scale,
+        paddingHorizontal: 4 * scale,
+        borderRightWidth: 1 * scale,
         borderRightColor: "#9CC2E5",
         backgroundColor: "#F0F5FA",
     },
     weekLabel: {
-        fontSize: 12,
+        fontSize: 12 * scale,
         fontWeight: "bold",
         color: "#28456C",
         textAlign: "center",
-        marginBottom: 1,
+        marginBottom: 1 * scale,
     },
     weekDates: {
-        fontSize: 9.5,
+        fontSize: 9.5 * scale,
         color: "#475569",
         textAlign: "center",
     },
     meetingTypeTitle: {
-        fontSize: 11,
+        fontSize: 11 * scale,
         fontWeight: "bold",
         color: "#28456C",
         textAlign: "center",
     },
     meetingDateSubtitle: {
-        fontSize: 9.5,
+        fontSize: 9.5 * scale,
         color: "#64748B",
         textAlign: "center",
-        marginTop: 1,
+        marginTop: 1 * scale,
     },
     itemText: {
-        fontSize: 10.5,
+        fontSize: 10.5 * scale,
         color: "#1e293b",
-        marginBottom: 2,
+        marginBottom: 2 * scale,
     },
     itemLabel: {
         fontWeight: "bold",
         color: "#334155",
     },
     emptySlotText: {
-        fontSize: 9.5,
+        fontSize: 9.5 * scale,
         color: "#94a3b8",
         fontStyle: "italic",
     },
     footer: {
-        marginTop: 10,
+        marginTop: 10 * scale,
         textAlign: "center",
-        fontSize: 8.5,
+        fontSize: 8.5 * scale,
         color: "#64748B",
     },
 });
@@ -178,6 +178,7 @@ interface MechanicalSchedulePdfProps {
     monthFormatted: string;
     combineSoundAndMedia?: boolean;
     config?: IMechanicalConfig | null;
+    scale?: number;
 }
 
 export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
@@ -185,8 +186,10 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
     congregationName,
     monthFormatted,
     combineSoundAndMedia,
-    config
+    config,
+    scale = 1
 }) => {
+    const styles = createStyles(scale);
     // Determina quais funções são ativas na congregação
     const hasAttendants = config
         ? (config.midweekAttendantsCount > 0 || config.weekendAttendantsCount > 0)
@@ -253,23 +256,23 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
     const widthOpenCloseHall = `${Math.round((weightOpenCloseHall / totalWeight) * remainingWidth)}%`;
 
     const isVeryLong = weeks.length > 16;
-    const dynamicRowPadding = isVeryLong ? 3.5 : 5.5;
-    const dynamicItemFontSize = isVeryLong ? 9 : 10.5;
-    const dynamicWeekLabelFontSize = isVeryLong ? 10 : 12;
-    const dynamicWeekDatesFontSize = isVeryLong ? 8 : 9.5;
-    const dynamicHeaderFontSize = isVeryLong ? 15 : 18;
-    const dynamicSubheaderFontSize = isVeryLong ? 9.5 : 11;
-    const dynamicTableHeaderFontSize = isVeryLong ? 9 : 10.5;
+    const dynamicRowPadding = (isVeryLong ? 3.5 : 5.5) * scale;
+    const dynamicItemFontSize = (isVeryLong ? 9 : 10.5) * scale;
+    const dynamicWeekLabelFontSize = (isVeryLong ? 10 : 12) * scale;
+    const dynamicWeekDatesFontSize = (isVeryLong ? 8 : 9.5) * scale;
+    const dynamicHeaderFontSize = (isVeryLong ? 15 : 18) * scale;
+    const dynamicSubheaderFontSize = (isVeryLong ? 9.5 : 11) * scale;
+    const dynamicTableHeaderFontSize = (isVeryLong ? 9 : 10.5) * scale;
 
     return (
         <Document>
-            <Page size="A4" orientation="portrait" style={[styles.page, isVeryLong ? { padding: 16 } : {}]}>
+            <Page size="A4" orientation="portrait" style={[styles.page, isVeryLong ? { padding: 16 * scale } : {}]}>
                 {/* Cabeçalho do Documento */}
                 <View fixed>
-                    <Text style={[styles.header, { fontSize: dynamicHeaderFontSize, marginBottom: isVeryLong ? 2 : 3 }]}>
+                    <Text style={[styles.header, { fontSize: dynamicHeaderFontSize, marginBottom: (isVeryLong ? 2 : 3) * scale }]}>
                         Programação de Partes Mecânicas
                     </Text>
-                    <Text style={[styles.congregationName, { fontSize: dynamicSubheaderFontSize, marginBottom: isVeryLong ? 6 : 9 }]}>
+                    <Text style={[styles.congregationName, { fontSize: dynamicSubheaderFontSize, marginBottom: (isVeryLong ? 6 : 9) * scale }]}>
                         {congregationName ? `${congregationName} • ` : ""}
                         {monthFormatted}
                     </Text>
@@ -278,7 +281,7 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                 {/* Tabela Vertical */}
                 <View style={styles.tableContainer}>
                     {/* Linha de Cabeçalho da Tabela */}
-                    <View style={[styles.tableHeader, isVeryLong ? { paddingVertical: 4 } : { paddingVertical: 6 }]}>
+                    <View style={[styles.tableHeader, { paddingVertical: (isVeryLong ? 4 : 6) * scale }]}>
                         <Text style={[styles.headerCell, { width: widthDate, fontSize: dynamicTableHeaderFontSize }]}>
                             {isSameTeamWholeWeek ? "Semana / Reuniões" : "Reunião"}
                         </Text>
@@ -344,11 +347,11 @@ export const MechanicalSchedulePdf: React.FC<MechanicalSchedulePdfProps> = ({
                                         <Text style={[styles.weekLabel, { fontSize: dynamicWeekLabelFontSize }]}>Semana {weekIdx + 1}</Text>
                                         <Text style={[styles.weekDates, { fontSize: dynamicWeekDatesFontSize }]}>{datesSummary}</Text>
                                     </View>
-                                    <View style={[styles.cellLast, { width: `${remainingWidth}%`, justifyContent: "center", alignItems: "center", paddingVertical: dynamicRowPadding + 2, backgroundColor: "#F1F5F9" }]}>
-                                        <Text style={{ fontSize: isVeryLong ? 8.5 : 10.5, fontWeight: "bold", color: "#28456C", textAlign: "center" }}>
+                                    <View style={[styles.cellLast, { width: `${remainingWidth}%`, justifyContent: "center", alignItems: "center", paddingVertical: dynamicRowPadding + 2 * scale, backgroundColor: "#F1F5F9" }]}>
+                                        <Text style={{ fontSize: (isVeryLong ? 8.5 : 10.5) * scale, fontWeight: "bold", color: "#28456C", textAlign: "center" }}>
                                             🏛️ {eventName}
                                         </Text>
-                                        <Text style={{ fontSize: isVeryLong ? 7.5 : 9, color: "#64748B", textAlign: "center", marginTop: 2 }}>
+                                        <Text style={{ fontSize: (isVeryLong ? 7.5 : 9) * scale, color: "#64748B", textAlign: "center", marginTop: 2 * scale }}>
                                             (Não haverá designações de partes mecânicas nesta semana)
                                         </Text>
                                     </View>
