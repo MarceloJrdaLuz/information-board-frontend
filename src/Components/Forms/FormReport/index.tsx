@@ -22,7 +22,8 @@ import {
     MessageSquare,
     Send,
     User,
-    Users
+    Users,
+    X
 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
@@ -152,6 +153,39 @@ export default function FormReport(props: IRelatorioFormProps) {
                 if (prev.some((p) => p.id === pub.id)) return prev
                 return [...prev, pub]
             })
+        } catch (e) {
+            console.error(e)
+        }
+    }
+
+    const removePublisherFromDevice = (pub: IPublisherList) => {
+        try {
+            const storage = localStorage.getItem("publisher")
+            const parsed: any[] = storage ? JSON.parse(storage) : []
+            const updated = parsed.filter((p) => p?.id && p.id !== pub.id)
+
+            if (updated.length > 0) {
+                localStorage.setItem("publisher", JSON.stringify(updated))
+            } else {
+                localStorage.removeItem("publisher")
+            }
+
+            if (localStorage.getItem("lastSelectedPublisherId") === pub.id) {
+                localStorage.removeItem("lastSelectedPublisherId")
+            }
+
+            const nextSaved = savedPublishers.filter((p) => p.id !== pub.id)
+            setSavedPublishers(nextSaved)
+
+            if (publisherToSend?.id === pub.id) {
+                const nextPub = nextSaved[0]
+                setPublisherToSend(nextPub)
+                if (nextPub?.id) {
+                    localStorage.setItem("lastSelectedPublisherId", nextPub.id)
+                }
+            }
+
+            toast.success(`${pub.fullName} removido deste dispositivo.`)
         } catch (e) {
             console.error(e)
         }
@@ -482,44 +516,63 @@ export default function FormReport(props: IRelatorioFormProps) {
                                     const isSelected = publisherToSend?.id === pub.id
                                     const isSubmitted = submittedIds.includes(pub.id)
                                     return (
-                                        <button
+                                        <div
                                             key={pub.id}
-                                            type="button"
-                                            onClick={() => handleClick(pub)}
-                                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer select-none ${
+                                            className={`inline-flex items-center rounded-lg text-xs transition-all select-none ${
                                                 isSelected
                                                     ? "bg-primary-200 text-white shadow-sm ring-2 ring-primary-200/30 font-bold"
                                                     : "bg-surface-100 text-typography-700 hover:bg-surface-200/80 border border-surface-300 font-medium"
                                             }`}
                                         >
-                                            <span className="truncate max-w-[140px] sm:max-w-[180px]">
-                                                {pub.fullName}
-                                            </span>
-                                            {isSubmitted ? (
-                                                <span
-                                                    title="Relatório enviado este mês"
-                                                    className={`inline-flex items-center gap-0.5 text-[10px] px-1 py-0.5 rounded font-bold ${
-                                                        isSelected
-                                                            ? "bg-white/20 text-white"
-                                                            : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                                                    }`}
-                                                >
-                                                    <Check size={11} className="stroke-[3]" />
-                                                    <span>Enviado</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleClick(pub)}
+                                                className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 cursor-pointer"
+                                            >
+                                                <span className="truncate max-w-[140px] sm:max-w-[180px]">
+                                                    {pub.fullName}
                                                 </span>
-                                            ) : (
-                                                <span
-                                                    title="Pendente de envio"
-                                                    className={`inline-flex items-center text-[10px] px-1.5 py-0.5 rounded font-medium ${
-                                                        isSelected
-                                                            ? "bg-white/20 text-white"
-                                                            : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                                                    }`}
-                                                >
-                                                    Pendente
-                                                </span>
-                                            )}
-                                        </button>
+                                                {isSubmitted ? (
+                                                    <span
+                                                        title="Relatório enviado este mês"
+                                                        className={`inline-flex items-center gap-0.5 text-[10px] px-1 py-0.5 rounded font-bold ${
+                                                            isSelected
+                                                                ? "bg-white/20 text-white"
+                                                                : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                                                        }`}
+                                                    >
+                                                        <Check size={11} className="stroke-[3]" />
+                                                        <span>Enviado</span>
+                                                    </span>
+                                                ) : (
+                                                    <span
+                                                        title="Pendente de envio"
+                                                        className={`inline-flex items-center text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                                                            isSelected
+                                                                ? "bg-white/20 text-white"
+                                                                : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                                                        }`}
+                                                    >
+                                                        Pendente
+                                                    </span>
+                                                )}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation()
+                                                    removePublisherFromDevice(pub)
+                                                }}
+                                                title={`Remover ${pub.fullName} deste dispositivo`}
+                                                className={`p-1 mr-1 rounded-md transition-colors cursor-pointer ${
+                                                    isSelected
+                                                        ? "text-white/80 hover:text-white hover:bg-white/20"
+                                                        : "text-typography-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+                                                }`}
+                                            >
+                                                <X size={13} />
+                                            </button>
+                                        </div>
                                     )
                                 })}
                             </div>
@@ -528,13 +581,14 @@ export default function FormReport(props: IRelatorioFormProps) {
 
                     <div className="w-full">
                         <DropdownSearch
+                            key={savedPublishers.map((p) => p.id).join(",")}
                             emptyMessage="Nenhum publicador encontrado"
                             full
                             border
                             title="Selecione seu nome..."
                             handleClick={handleClick}
                             options={optionsDrop}
-                            value={publisherToSend}
+                            value={publisherToSend ?? null}
                         />
                     </div>
                 </div>

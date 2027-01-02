@@ -29,6 +29,7 @@ import dayjs from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek";
 import { useAtom } from "jotai";
 import {
+    AlertTriangle,
     Calendar as CalendarIcon,
     CalendarOff,
     CheckCircle2,
@@ -256,6 +257,7 @@ function MidweekScheduleAssistantPage() {
 
     const handleDeletePart = async (partId: string) => {
         if (!currentSchedule || !congregationId) return;
+        if (!window.confirm("Tem certeza que deseja excluir esta parte?")) return;
         try {
             await api.delete(`/midweek/parts/${partId}/congregation/${congregationId}`);
             setSchedules(prev => prev.map(s => {
@@ -521,6 +523,19 @@ function MidweekScheduleAssistantPage() {
                     </div>
                 ) : currentSchedule ? (
                     <div className="flex flex-col gap-6 pb-20 sm:pb-28">
+                        {/* Aviso de conferência com a apostila */}
+                        <div className="flex items-start gap-3 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                            <div>
+                                <strong className="font-bold block mb-0.5">
+                                    Confira sempre a programação com a apostila oficial
+                                </strong>
+                                <span>
+                                    Os dados importados do arquivo XML/ZIP podem ocasionalmente conter divergências (como ordem das partes, duração ou tipo de designação). Compare cada parte com a apostila e, se necessário, ajuste manualmente usando os controles de ordem, tipo, tema, tempo ou exclusão/adição de partes.
+                                </span>
+                            </div>
+                        </div>
+
                         {/* Cabeçalho da Semana (Presidente, Orações, Conselheiros, Cânticos) */}
                         <MidweekWeekHeader
                             schedule={currentSchedule}
