@@ -310,17 +310,15 @@ export const MidweekSectionLiving: React.FC<MidweekSectionLivingProps> = ({
                                     />
                                 </div>
 
-                                {isCustom && (
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => onDeletePart(part.id)}
-                                        className="h-8 w-8 text-typography-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
-                                        title="Excluir parte personalizada"
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                )}
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => onDeletePart(part.id)}
+                                    className="h-8 w-8 text-typography-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                                    title="Excluir parte"
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
                             </div>
                         </div>
                     );

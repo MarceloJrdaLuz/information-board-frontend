@@ -1,5 +1,6 @@
 import { MidweekMinistryIcon } from "@/Components/Icons/MidweekIcons";
 import { Button } from "@/Components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/Components/ui/select";
 import { IMidweekMeetingPart, IMidweekSchedule, MidweekPartType, MidweekRoom } from "@/types/midweek";
 import { getLessonDetails } from "@/utils/midweekLessons";
 import { ArrowDown, ArrowUp, Check, Clock, Copy, Layers, Pencil, Plus, Trash2, UserCheck, X } from "lucide-react";
@@ -34,6 +35,43 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
     const [editingTitlePartId, setEditingTitlePartId] = useState<string | null>(null);
     const [editingTitleValue, setEditingTitleValue] = useState<string>("");
     const [reordering, setReordering] = useState(false);
+
+    const MINISTRY_TYPE_OPTIONS = [
+        { key: "STUDENT_TALK", label: "Discurso", partType: MidweekPartType.STUDENT_TALK, requiresAssistant: false, method: "Discurso", title: "Discurso" },
+        { key: "INITIAL_CALL", label: "Iniciando conversas", partType: MidweekPartType.INITIAL_CALL, requiresAssistant: true, method: "Demonstração", title: "Iniciando conversas" },
+        { key: "RETURN_VISIT", label: "Cultivando o interesse", partType: MidweekPartType.RETURN_VISIT, requiresAssistant: true, method: "Demonstração", title: "Cultivando o interesse" },
+        { key: "BIBLE_STUDY", label: "Fazendo discípulos", partType: MidweekPartType.BIBLE_STUDY, requiresAssistant: true, method: "Demonstração", title: "Fazendo discípulos" },
+        { key: "EXPLAIN_BELIEFS_DEMO", label: "Explicando crenças (Dem.)", partType: MidweekPartType.EXPLAIN_BELIEFS, requiresAssistant: true, method: "Demonstração", title: "Explicando suas crenças" },
+        { key: "EXPLAIN_BELIEFS_TALK", label: "Explicando crenças (Disc.)", partType: MidweekPartType.EXPLAIN_BELIEFS, requiresAssistant: false, method: "Discurso", title: "Explicando suas crenças" },
+        { key: "WHAT_WOULD_YOU_SAY", label: "O que você diria?", partType: MidweekPartType.WHAT_WOULD_YOU_SAY, requiresAssistant: false, method: "Consideração com a assistência", title: "O que você diria?" },
+        { key: "CUSTOM", label: "Personalizada", partType: MidweekPartType.CUSTOM, requiresAssistant: false, method: "Discurso", title: null },
+    ];
+
+    const getPartTypeOptionKey = (part: IMidweekMeetingPart) => {
+        if (part.partType === MidweekPartType.EXPLAIN_BELIEFS) {
+            return part.requiresAssistant ? "EXPLAIN_BELIEFS_DEMO" : "EXPLAIN_BELIEFS_TALK";
+        }
+        if (part.partType === MidweekPartType.TALK) return "STUDENT_TALK";
+        return part.partType;
+    };
+
+    const handleChangePartType = async (part: IMidweekMeetingPart, optionKey: string) => {
+        const opt = MINISTRY_TYPE_OPTIONS.find(o => o.key === optionKey);
+        if (!opt) return;
+        const payload: Partial<IMidweekMeetingPart> = {
+            partType: opt.partType,
+            requiresAssistant: opt.requiresAssistant,
+            method: opt.method,
+        };
+        if (opt.title) {
+            payload.title = opt.title;
+        }
+        if (!opt.requiresAssistant) {
+            payload.assistant_publisher_id = null;
+            payload.custom_assistant_name = null;
+        }
+        await onUpdatePart(part.id, payload);
+    };
 
     const getRawTitle = (title: string) => {
         return title.replace(/^\d+\.\s*/, "").trim();
@@ -247,7 +285,7 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
                 {filteredParts.map((part, index) => {
                     const partNum = startPartNumber + index;
                     const isMinistryTalk = part.partType === MidweekPartType.TALK;
-                    const isTalk = part.partType === MidweekPartType.STUDENT_TALK || part.partType === MidweekPartType.EXPLAIN_BELIEFS || isMinistryTalk;
+                    const isTalk = part.partType === MidweekPartType.STUDENT_TALK || (part.partType === MidweekPartType.EXPLAIN_BELIEFS && !part.requiresAssistant) || isMinistryTalk;
                     const isWWYS = part.partType === MidweekPartType.WHAT_WOULD_YOU_SAY;
                     const isCustom = part.partType === MidweekPartType.CUSTOM;
                     const isEditingTime = editingTimePartId === part.id;
@@ -313,6 +351,25 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
                                             Personalizada
                                         </span>
                                     )}
+
+                                    <Select
+                                        value={getPartTypeOptionKey(part)}
+                                        onValueChange={(value) => handleChangePartType(part, value)}
+                                    >
+                                        <SelectTrigger
+                                            title="Alterar tipo da parte (ex.: Discurso ou Demonstração)"
+                                            className="h-6 w-auto min-w-[140px] max-w-[195px] text-[11px] font-medium text-typography-700 bg-surface-100 border-surface-300 rounded-md px-2 py-0 gap-1.5"
+                                        >
+                                            <SelectValue placeholder="Tipo da parte" />
+                                        </SelectTrigger>
+                                        <SelectContent className="rounded-lg">
+                                            {MINISTRY_TYPE_OPTIONS.map(opt => (
+                                                <SelectItem key={opt.key} value={opt.key} className="text-xs">
+                                                    {opt.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
 
                                     {filteredParts.length > 1 && (
                                         <div className="inline-flex items-center gap-0.5 ml-auto sm:ml-1">
@@ -446,14 +503,14 @@ export const MidweekSectionMinistry: React.FC<MidweekSectionMinistryProps> = ({
                                     </div>
                                 )}
 
-                                {/* Botão de Excluir — apenas partes personalizadas */}
-                                {isCustom && onDeletePart && (
+                                {/* Botão de Excluir */}
+                                {onDeletePart && (
                                     <Button
                                         variant="ghost"
                                         size="icon"
                                         onClick={() => onDeletePart(part.id)}
                                         className="h-8 w-8 text-typography-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer flex-shrink-0 self-end"
-                                        title="Excluir parte personalizada"
+                                        title="Excluir parte"
                                     >
                                         <Trash2 className="h-4 w-4" />
                                     </Button>
